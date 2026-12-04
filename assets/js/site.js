@@ -1,4 +1,4 @@
-/* Iskaparate.ph — shared site script: catalogue, cart, header/footer, language. */
+/* Iskaparate.com — shared site script: catalogue, cart, header/footer, language. */
 (function () {
   'use strict';
 
@@ -116,18 +116,18 @@
       searchPh: 'Search ube halaya, banig, aircon cleaning…', search: 'Search', categories: 'Categories', wholesale: 'Wholesale', sell: 'Become a vendor', academy: 'Iskaparate Academy', cart: 'Cart', signin: 'Can’t find it?',
       footAbout: 'An online mall for proud Filipino brands, helping nanays and micro-entrepreneurs sell online since 2020.',
       fShop: 'Shop', fSell: 'Sell and partner', fHelp: 'Help', fMarket: 'Iskaparate is a marketplace: every item is sold by an independent seller.',
-      heroEyebrow: 'Online mall since 2020', heroTitle: 'Proud Filipino brands, straight from the nanays who make them.',
-      heroLead: 'Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.',
-      startShopping: 'Start shopping', shopByCat: 'Shop by category', fresh: 'Fresh this week', bundles: 'Curated bundles'
+      heroEyebrow: 'Online mall since 2020', heroTitle: 'Pasok, mga suki!',
+      heroLead: 'Proud Filipino brands, straight from the nanays who make them. Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.',
+      startShopping: 'Start shopping', shopByCat: 'Anong hanap mo?', fresh: 'Bago ngayong linggo', bundles: 'Mga piling bundle'
     },
     fil: {
       top: 'Kinukumpirma muna ng nagbebenta ang order bago ka magbayad · GCash, Maya o InstaPay',
       searchPh: 'Maghanap ng ube halaya, banig, paglilinis ng aircon…', search: 'Hanapin', categories: 'Mga kategorya', wholesale: 'Pakyawan', sell: 'Maging vendor', academy: 'Iskaparate Academy', cart: 'Cart', signin: 'Wala ang hanap mo?',
       footAbout: 'Online mall para sa mga ipinagmamalaking produktong Pilipino, tumutulong sa mga nanay at maliliit na negosyante mula pa noong 2020.',
       fShop: 'Mamili', fSell: 'Magbenta at makipag-partner', fHelp: 'Tulong', fMarket: 'Ang Iskaparate ay isang marketplace: bawat produkto ay ibinebenta ng isang malayang nagbebenta.',
-      heroEyebrow: 'Online mall mula 2020', heroTitle: 'Ipinagmamalaking produktong Pilipino, diretso mula sa mga nanay na gumawa nito.',
-      heroLead: 'Sinusuri ng Iskaparate ang bawat tindahan, at marami ang inendorso ng kanilang kooperatiba o foundation. Umorder ng lutong-bahay, gawang-kamay at serbisyo mula sa Luzon, Visayas at Mindanao.',
-      startShopping: 'Magsimulang mamili', shopByCat: 'Mamili ayon sa kategorya', fresh: 'Bago ngayong linggo', bundles: 'Mga piling bundle'
+      heroEyebrow: 'Online mall mula 2020', heroTitle: 'Pasok, mga suki!',
+      heroLead: 'Ipinagmamalaking produktong Pilipino, diretso mula sa mga nanay na gumawa nito. Sinusuri ng Iskaparate ang bawat tindahan, at marami ang inendorso ng kanilang kooperatiba o foundation. Umorder ng lutong-bahay, gawang-kamay at serbisyo mula sa Luzon, Visayas at Mindanao.',
+      startShopping: 'Magsimulang mamili', shopByCat: 'Anong hanap mo?', fresh: 'Bago ngayong linggo', bundles: 'Mga piling bundle'
     }
   };
   const lang = () => store.get(LANG_KEY, 'en');
@@ -140,7 +140,6 @@
   }
 
   /* ---------- Header / footer ---------- */
-  const logo = '<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" stroke="#1D2140" stroke-width="2.2"/><path d="M3 13h26M3 21h26" stroke="#F0A81C" stroke-width="2.6"/><rect x="8" y="7" width="5" height="6" rx="1" fill="#1D2140"/><rect x="16" y="9" width="4" height="4" rx="1" fill="#1D2140"/><rect x="11" y="16" width="6" height="5" rx="1" fill="#1D2140"/></svg>';
 
   function headerHTML(active) {
     const cur = (k) => (k === active ? ' aria-current="page"' : '');
@@ -153,7 +152,7 @@
   </div>
 </div></div>
 <header class="site-header"><div class="container bar">
-  <a class="brand" href="index.html" aria-label="Iskaparate home">${logo}<span class="brand-word">iskaparate<span>.ph</span></span></a>
+  <a class="brand" href="index.html"><img src="assets/logo-iskaparate.png" alt="Iskaparate home" width="160" height="50" class="brand-logo"></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D2140" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   <form class="search" role="search" action="index.html#featured" method="get">
     <label for="site-search" class="sr-only">Search Iskaparate</label>
@@ -180,7 +179,7 @@
 <footer class="site-footer"><div class="container">
   <div class="grid" style="--min:200px;--g:28px">
     <div class="stack" style="--g:10px">
-      <span class="brand-word" style="font-size:22px">iskaparate<span style="color:var(--brown)">.ph</span></span>
+      <img src="assets/logo-iskaparate.png" alt="Iskaparate" width="176" height="55" class="brand-logo">
       <p class="small muted" style="line-height:1.55" data-i18n="footAbout">${dict.en.footAbout}</p>
     </div>
     <nav aria-label="Shop"><span data-i18n="fShop">Shop</span>
@@ -203,7 +202,7 @@
       <a href="info.html#terms">Terms</a>
     </nav>
   </div>
-  <div class="footer-base"><span data-i18n="fMarket">${dict.en.fMarket}</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.ph</span></div>
+  <div class="footer-base"><span data-i18n="fMarket">${dict.en.fMarket}</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.com</span></div>
 </div></footer>`;
   }
 
@@ -217,12 +216,18 @@
   }
 
   /* Product card markup shared by pages */
+  /* Brand category groups: Pagkain (red), Gamit (blue), Serbisyo (yellow) */
+  const CAT_GROUP = { food: 'pagkain', home: 'gamit', crafts: 'gamit', services: 'serbisyo', wholesale: 'pakyawan', bundle: 'pagkain' };
+  const GROUP_LABEL = { pagkain: 'Pagkain', gamit: 'Gamit', serbisyo: 'Serbisyo', pakyawan: 'Pakyawan' };
+  function catLabel(cat) { const g = CAT_GROUP[cat] || 'gamit'; return `<span class="cat-label cat-${g}">${GROUP_LABEL[g]}</span>`; }
+
   function productCard(p, opts) {
     opts = opts || {};
     const href = 'product.html?id=' + encodeURIComponent(p.id) + (opts.size ? '&size=' + opts.size : '');
     return `<a class="pcard" href="${href}">
   <div class="ph">${p.img ? `<img src="${p.img}" alt="${esc(opts.name || p.cardName || p.name)}" loading="lazy">` : ''}<span class="ph-tag">${esc(opts.tag || p.tag)}</span></div>
   <div class="pcard-body">
+    ${catLabel(p.cat)}
     <span class="pcard-name">${esc(opts.name || p.cardName || p.name)}</span>
     <span class="small" style="color:var(--text-3)">${esc(opts.sub || shops[p.shop].name)}</span>
     <span class="price" style="margin-top:4px">${esc(opts.price || p.priceText || fmt(p.price))}</span>
@@ -255,5 +260,5 @@
     applyLang();
   });
 
-  window.ISK = { fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
+  window.ISK = { catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
 })();

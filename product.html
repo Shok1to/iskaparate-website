@@ -3,11 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product — Iskaparate.ph</title>
+<title>Product — Iskaparate.com</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500..800&family=Inter:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/css/styles.css">
-<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 </head>
 <body data-page="product">
 <div id="site-header"></div>
@@ -55,7 +56,7 @@
       </div>
 
       <div class="card feature" style="padding:18px;gap:14px">
-        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#1D2140" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#414042" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
         <div class="stack" style="--g:4px"><span class="bold" id="held-title">Your payment is held until it arrives</span><span class="small muted" style="line-height:1.5" id="held-text"></span></div>
       </div>
 
@@ -83,7 +84,7 @@
     qty: p.id === 'ube' ? 2 : 1
   };
   const sellerFirst = shop.name.replace(/^Kusina ni /, '');
-  document.title = p.name + ' — ' + shop.name + ' — Iskaparate.ph';
+  document.title = p.name + ' — ' + shop.name + ' — Iskaparate.com';
 
   document.getElementById('crumbs').innerHTML =
     `<a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html?cat=${p.cat}#featured">${catNames[p.cat] || 'Products'}</a><span aria-hidden="true">/</span>` +
