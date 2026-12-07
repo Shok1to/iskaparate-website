@@ -148,7 +148,7 @@
   /* ---------- Home ---------- */
   add([
     ['Online mall since 2020', 'Online mall mula pa noong 2020'],
-    ['Proud Filipino brands, straight from the nanays who make them.', 'Pasok, mga suki! Ipinagmamalaking produktong Pilipino, diretso mula sa mga nanay na gumawa nito.'],
+    ['Proud Filipino brands, straight from the nanays who make them.', 'Pasok, mga suki!'],
     ['Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.', 'Sinusuri ng Iskaparate ang bawat tindahan, at marami ang inendorso ng kanilang kooperatiba o foundation. Umorder ng lutong-bahay, gawang-kamay at serbisyo mula sa mga nagbebenta sa buong Luzon, Visayas at Mindanao.'],
     ['Start shopping', 'Magsimulang mamili'],
     ['Can’t find it? Ask us', 'Wala ang hanap mo? Itanong sa amin'],
@@ -426,7 +426,7 @@
 
   /* ---------- Become a vendor ---------- */
   add([
-    ['You make and sell. We handle the online part.', 'Ikaw ang gumagawa at nagbebenta. Kami ang bahala sa online.'],
+    ['You make and sell. We handle the online part.', 'Ikaw ang gumagawa. Kami ang bahala online.'],
     ['No online store to manage, no log-in, no app. Our team photographs and lists your products and answers buyers.', 'Walang online store na aasikasuhin, walang log-in, walang app. Kukunan ng litrato at ililista ng aming team ang mga produkto mo at sasagutin ang mga mamimili.'],
     ['We text you every order. Tap the link to say yes, suggest another day, or say no. The buyer pays only after you say yes.', 'Ite-text namin sa iyo ang bawat order. Pindutin ang link para sumagot ng oo, magmungkahi ng ibang araw, o tumanggi. Magbabayad lang ang mamimili kapag sumagot ka ng oo.'],
     ['Deliver it yourself, or hand it to the courier we book. You are paid to your GCash or Maya after delivery.', 'Ikaw mismo ang maghatid, o ibigay sa courier na ibu-book namin. Matatanggap mo ang bayad sa GCash o Maya pagkatapos maihatid.'],
@@ -646,7 +646,7 @@
     ['Sign up below, we call to get to know you, then you join a batch.', 'Mag-sign up sa ibaba, tatawag kami para makilala ka, saka ka sasali sa isang batch.'],
     ['Since 2020', 'Mula 2020'],
     ['Iskaparate has helped nanays and micro-entrepreneurs sell online.', 'Tinutulungan ng Iskaparate ang mga nanay at maliliit na negosyante na magbenta online.'],
-    ['Join the first batch', 'Sali na sa unang batch!'],
+    ['Join the first batch', 'Sali na sa first batch!'],
     ['Sign up', 'Mag-sign up'],
     ['Tell us about you and your business. It takes about two minutes.', 'Ikuwento sa amin ang tungkol sa iyo at sa negosyo mo. Mga dalawang minuto lang ito.'],
     ['Thank you! You’re on the list.', 'Salamat! Nasa listahan ka na.'],
