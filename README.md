@@ -1,6 +1,6 @@
-# Iskaparate.com — website
+# Iskaparate.ph — website
 
-A working multi-page website built from the Iskaparate.com V1 website prototype and scope of work.
+A working multi-page website built from the Iskaparate.ph V1 website prototype and scope of work.
 Plain HTML, CSS and JavaScript: no build step and no dependencies.
 
 ## Pages

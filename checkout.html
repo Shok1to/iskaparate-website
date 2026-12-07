@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Checkout — Iskaparate.com</title>
+<title>Checkout — Iskaparate.ph</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -15,6 +15,7 @@
 <main class="container stack" style="padding-top:32px;padding-bottom:64px;--g:24px" id="root"></main>
 <div id="site-footer"></div>
 
+<script src="assets/js/i18n-fil.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -58,7 +59,7 @@
     if (state.paid) {
       root.innerHTML = `<section class="card stack" style="max-width:720px;margin:24px auto;border-radius:24px;padding:36px;--g:18px;text-align:center;align-items:center">
         <span style="width:64px;height:64px;border-radius:999px;background:var(--green-bg);display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
-        <h1 class="display" style="font-size:36px">Paid ${fmt(state.paidTotal)}. Salamat!</h1>
+        <h1 class="display" style="font-size:36px">Paid ${fmt(state.paidTotal)}. Thank you!</h1>
         <p class="muted" style="font-size:16px;line-height:1.6;max-width:34em">Iskaparate is holding your payment. Each seller is paid after your order arrives and the 3-day return window passes. We sent the details by text and email.</p>
         <a href="order.html" class="btn btn-primary" style="min-height:52px;font-weight:700">Track your order</a>
         <button type="button" class="btn btn-quiet" data-act="restart">Prototype: start over with the sample cart</button>

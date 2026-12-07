@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Order #4821 — Iskaparate.com</title>
+<title>Order #4821 — Iskaparate.ph</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -15,6 +15,7 @@
 <main class="container stack" style="padding-top:32px;padding-bottom:64px;--g:24px" id="root"></main>
 <div id="site-footer"></div>
 
+<script src="assets/js/i18n-fil.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -44,7 +45,7 @@
           ['Request sent', order.day + ', ' + order.time],
           ['Confirmed by ' + seller(g), order.day],
           ['Paid with ' + order.method, order.day],
-          ['Being prepared', 'Before ' + when],
+          ['Being prepared', g.date ? 'Before ' + g.date : 'Within 1 to 2 days'],
           [bySeller ? 'Out for delivery with ' + seller(g) : 'With the courier', when],
           ['Delivered', 'Tap “I received it”'],
           ['Return window', '3 days after delivery'],

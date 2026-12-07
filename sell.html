@@ -16,8 +16,8 @@
 <main class="container grid" style="--min:440px;--g:40px;align-items:start;padding-top:40px;padding-bottom:72px">
 
 <section class="stack dark-band" style="border-radius:24px;padding:36px;--g:22px">
-  <p class="eyebrow">Magbenta sa Iskaparate</p>
-  <h1 class="display" style="font-size:44px;line-height:1.04">Ikaw ang gumagawa. Kami ang bahala online.</h1>
+  <p class="eyebrow">Sell on Iskaparate</p>
+  <h1 class="display" style="font-size:44px;line-height:1.04">You make and sell. We handle the online part.</h1>
   <ul class="stack" style="margin:0;padding:0;list-style:none;--g:14px;font-size:16px;line-height:1.5;color:#EEEAE4">
     <li class="row" style="--g:12px;flex-wrap:nowrap;align-items:flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D9AA27" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 12l5 5 9-10"/></svg><span>No online store to manage, no log-in, no app. Our team photographs and lists your products and answers buyers.</span></li>
     <li class="row" style="--g:12px;flex-wrap:nowrap;align-items:flex-start"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D9AA27" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M5 12l5 5 9-10"/></svg><span>We text you every order. Tap the link to say yes, suggest another day, or say no. The buyer pays only after you say yes.</span></li>
@@ -95,7 +95,7 @@
   </form>
 
   <div class="stack" style="--g:18px" data-step="done" hidden>
-    <h2 class="display" style="font-size:28px;font-weight:700" id="welcome">Salamat! We got your application.</h2>
+    <h2 class="display" style="font-size:28px;font-weight:700" id="welcome">Thank you! We got your application.</h2>
     <p style="font-size:15px;line-height:1.5" class="muted">An Iskaparate team member will call you within 3 working days. Here is what happens next:</p>
     <ol class="stack" style="margin:0;padding:0;list-style:none;--g:8px">
       <li class="row" style="--g:12px;padding:12px 14px;border-radius:12px;background:var(--green-bg);font-weight:600;flex-wrap:nowrap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>Mobile number confirmed</li>
@@ -110,6 +110,7 @@
 </main>
 <div id="site-footer"></div>
 
+<script src="assets/js/i18n-fil.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -159,7 +160,7 @@
   document.querySelector('[data-step="profile"]').addEventListener('submit', (e) => {
     e.preventDefault();
     const first = $('your-name').value.trim().split(' ')[0];
-    $('welcome').textContent = first ? `Salamat, ${first}! We got your application.` : 'Salamat! We got your application.';
+    $('welcome').textContent = first ? `Thank you, ${first}! We got your application.` : 'Thank you! We got your application.';
     ISK.store.set('isk-vendor-application', { phone: s.phone, name: $('your-name').value.trim(), city: $('city').value.trim(), sells: $('what').value.trim(), channels: [...s.channels], idType: $('id-type').value, partner: $('partner-code').value.trim(), aegisConsent: $('aegis').checked });
     go('done');
   });

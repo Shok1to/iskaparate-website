@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Iskaparate.com — Proud Filipino brands</title>
+<title>Iskaparate.ph — Proud Filipino brands</title>
 <meta name="description" content="An online mall for proud Filipino brands. Order home-cooked food, crafts and services from checked sellers across Luzon, Visayas and Mindanao.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
@@ -17,11 +17,11 @@
 
 <section class="container hero">
   <div class="stack" style="--g:22px">
-    <p class="eyebrow" data-i18n="heroEyebrow">Online mall since 2020</p>
-    <h1 data-i18n="heroTitle">Pasok, mga suki!</h1>
-    <p style="font-size:18px;line-height:1.55;color:var(--text-2);max-width:34em" data-i18n="heroLead">Proud Filipino brands, straight from the nanays who make them. Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.</p>
+    <p class="eyebrow">Online mall since 2020</p>
+    <h1>Proud Filipino brands, straight from the nanays who make them.</h1>
+    <p style="font-size:18px;line-height:1.55;color:var(--text-2);max-width:34em">Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.</p>
     <div class="row">
-      <a href="#featured" class="btn btn-primary" data-i18n="startShopping">Start shopping</a>
+      <a href="#featured" class="btn btn-primary">Start shopping</a>
       <a href="find.html" class="btn btn-outline">Can’t find it? Ask us</a>
     </div>
   </div>
@@ -67,14 +67,14 @@
 </section>
 
 <section id="categories" class="container sec stack" style="--g:24px">
-  <h2 class="h2" data-i18n="shopByCat">Anong hanap mo?</h2>
+  <h2 class="h2">Shop by category</h2>
   <div class="grid" style="--min:200px" id="cat-grid"></div>
 </section>
 
 <section id="featured" class="container sec stack" style="--g:24px">
   <div class="row between" style="align-items:flex-end;--g:8px 24px">
     <div class="stack" style="--g:8px">
-      <h2 class="h2" id="featured-title" data-i18n="fresh">Bago ngayong linggo</h2>
+      <h2 class="h2" id="featured-title">Fresh this week</h2>
       <p class="muted" id="featured-sub">Every order is confirmed by the seller before you pay.</p>
     </div>
     <a href="shop.html" style="font-weight:600" id="featured-link">See all shops</a>
@@ -84,7 +84,7 @@
 
 <section class="container sec stack" style="--g:24px">
   <div class="stack" style="--g:8px">
-    <h2 class="h2" data-i18n="bundles">Mga piling bundle</h2>
+    <h2 class="h2">Curated bundles</h2>
     <p class="muted">Put together by Iskaparate from several shops, paid in one checkout.</p>
   </div>
   <div class="grid" style="--min:420px;--g:20px" id="bundle-grid"></div>
@@ -110,7 +110,7 @@
   <div class="container grid" style="--min:420px;--g:40px;align-items:center;padding-top:64px;padding-bottom:64px">
     <div class="stack" style="--g:16px">
       <p class="eyebrow">Wholesale</p>
-      <h2 class="display" style="font-size:38px;line-height:1.08">Pang-tindahan, pang-opisina o pang-handaan?</h2>
+      <h2 class="display" style="font-size:38px;line-height:1.08">Buying for your sari-sari store, office or event?</h2>
       <p class="lead">Approved resellers see wholesale prices and minimum order quantities, and can ask a seller for a quote on large orders.</p>
       <a href="info.html#resellers" class="btn btn-gold" style="align-self:flex-start">Apply as a reseller</a>
     </div>
@@ -130,7 +130,7 @@
   <div class="card row between" style="--g:20px 32px;border-radius:24px;padding:28px;background:var(--cream-2);border-color:#F6E3BE">
     <div class="stack" style="--g:8px;flex:1 1 420px">
       <p class="eyebrow">Can’t find what you need?</p>
-      <h2 class="display" style="font-size:30px;line-height:1.1">Wala ang hanap mo? Kami na ang bahala.</h2>
+      <h2 class="display" style="font-size:30px;line-height:1.1">Can’t find what you need? We’ll find it for you.</h2>
       <p class="lead">We check our own vendors first, then other trusted shops, and send you the options and prices. You pay only for the one you choose.</p>
     </div>
     <a href="find.html" class="btn btn-primary btn-lg">Ask Iskaparate</a>
@@ -139,7 +139,7 @@
 
 <section id="sell" class="container stack" style="padding-top:72px;padding-bottom:72px;--g:28px">
   <div class="stack" style="--g:10px;max-width:640px">
-    <h2 class="display" style="font-size:40px;line-height:1.05">Magbenta sa Iskaparate</h2>
+    <h2 class="display" style="font-size:40px;line-height:1.05">Sell on Iskaparate</h2>
     <p class="lead">You make and sell. We do the online part: our team lists your products, answers buyers and handles payment. You just confirm orders by text and deliver.</p>
   </div>
   <ol class="steps grid" style="--min:300px">
@@ -156,6 +156,7 @@
 </main>
 <div id="site-footer"></div>
 
+<script src="assets/js/i18n-fil.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -193,7 +194,7 @@
   if (filtered) {
     const label = q ? `Results for “${esc(params.get('q'))}”` : (cats.find((c) => c.id === cat) || {}).name || 'Products';
     const t = document.getElementById('featured-title');
-    t.textContent = label; t.removeAttribute('data-i18n');
+    t.textContent = label;
     document.getElementById('featured-sub').textContent = list.length ? `${list.length} item${list.length === 1 ? '' : 's'} from checked sellers.` : 'None of our vendors have this yet.';
     if (!list.length && q) document.getElementById('featured-sub').innerHTML = `None of our vendors have this yet. <a href="find.html?q=${encodeURIComponent(params.get('q'))}" style="font-weight:700">Ask us to find it for you</a>`;
     const l = document.getElementById('featured-link'); l.textContent = 'Clear search'; l.href = 'index.html#featured';

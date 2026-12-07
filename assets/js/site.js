@@ -1,4 +1,4 @@
-/* Iskaparate.com — shared site script: catalogue, cart, header/footer, language. */
+/* Iskaparate.ph — shared site script: catalogue, cart, header/footer, language. */
 (function () {
   'use strict';
 
@@ -108,35 +108,109 @@
     }
   };
 
-  /* ---------- Language ---------- */
+  /* ---------- Language ----------
+     Pages are written in English. In Filipino mode every piece of text is looked up
+     in assets/js/i18n-fil.js (window.ISK_FIL) and swapped, including text that
+     scripts add later (cart totals, chat replies, form messages). Switching back
+     restores the original English. */
   const LANG_KEY = 'isk-lang';
-  const dict = {
-    en: {
-      top: 'Every seller confirms your order before you pay · Pay with GCash, Maya or InstaPay',
-      searchPh: 'Search ube halaya, banig, aircon cleaning…', search: 'Search', categories: 'Categories', wholesale: 'Wholesale', sell: 'Become a vendor', academy: 'Iskaparate Academy', cart: 'Cart', signin: 'Can’t find it?',
-      footAbout: 'An online mall for proud Filipino brands, helping nanays and micro-entrepreneurs sell online since 2020.',
-      fShop: 'Shop', fSell: 'Sell and partner', fHelp: 'Help', fMarket: 'Iskaparate is a marketplace: every item is sold by an independent seller.',
-      heroEyebrow: 'Online mall since 2020', heroTitle: 'Pasok, mga suki!',
-      heroLead: 'Proud Filipino brands, straight from the nanays who make them. Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.',
-      startShopping: 'Start shopping', shopByCat: 'Anong hanap mo?', fresh: 'Bago ngayong linggo', bundles: 'Mga piling bundle'
-    },
-    fil: {
-      top: 'Kinukumpirma muna ng nagbebenta ang order bago ka magbayad · GCash, Maya o InstaPay',
-      searchPh: 'Maghanap ng ube halaya, banig, paglilinis ng aircon…', search: 'Hanapin', categories: 'Mga kategorya', wholesale: 'Pakyawan', sell: 'Maging vendor', academy: 'Iskaparate Academy', cart: 'Cart', signin: 'Wala ang hanap mo?',
-      footAbout: 'Online mall para sa mga ipinagmamalaking produktong Pilipino, tumutulong sa mga nanay at maliliit na negosyante mula pa noong 2020.',
-      fShop: 'Mamili', fSell: 'Magbenta at makipag-partner', fHelp: 'Tulong', fMarket: 'Ang Iskaparate ay isang marketplace: bawat produkto ay ibinebenta ng isang malayang nagbebenta.',
-      heroEyebrow: 'Online mall mula 2020', heroTitle: 'Pasok, mga suki!',
-      heroLead: 'Ipinagmamalaking produktong Pilipino, diretso mula sa mga nanay na gumawa nito. Sinusuri ng Iskaparate ang bawat tindahan, at marami ang inendorso ng kanilang kooperatiba o foundation. Umorder ng lutong-bahay, gawang-kamay at serbisyo mula sa Luzon, Visayas at Mindanao.',
-      startShopping: 'Magsimulang mamili', shopByCat: 'Anong hanap mo?', fresh: 'Bago ngayong linggo', bundles: 'Mga piling bundle'
-    }
-  };
   const lang = () => store.get(LANG_KEY, 'en');
+  const I18N_INLINE = new Set(['A', 'STRONG', 'B', 'EM', 'I', 'SPAN', 'SMALL', 'BR', 'ABBR', 'U', 'MARK']);
+  const I18N_SKIP = new Set(['SCRIPT', 'STYLE', 'NOSCRIPT', 'SVG', 'svg', 'TEXTAREA', 'CODE', 'PRE']);
+  const I18N_ATTRS = ['placeholder', 'aria-label', 'title'];
+  const normText = (t) => t.replace(/\s+/g, ' ').trim();
+  const changed = new Map(); // node -> {text} | {html} | {attrs}
+  const lastSet = new WeakMap();
+  let observer = null;
+
+  function lookup(key) {
+    const F = window.ISK_FIL || { exact: {}, patterns: [] };
+    if (!key) return null;
+    if (Object.prototype.hasOwnProperty.call(F.exact, key)) return F.exact[key];
+    for (const [re, rep] of F.patterns) if (re.test(key)) return key.replace(re, rep);
+    return null;
+  }
+  // An element whose content is text mixed with simple inline tags is translated as one unit,
+  // so word order can change in Filipino.
+  function isUnit(el) {
+    let text = false, inl = false;
+    for (const c of el.childNodes) {
+      if (c.nodeType === 3) { if (c.textContent.trim()) text = true; }
+      else if (c.nodeType === 1) {
+        if (!I18N_INLINE.has(c.tagName) || c.id || [...c.attributes].some((x) => x.name.startsWith('data-'))) return false;
+        if (c.querySelector('*:not(br):not(strong):not(b):not(em):not(span):not(a):not(small)')) return false;
+        inl = true;
+      } else return false;
+    }
+    return text && inl;
+  }
+  const unitKey = (el) => '<>' + normText(el.innerHTML);
+  function trText(node) {
+    const raw = node.textContent; const key = normText(raw);
+    if (!key || !/[a-z]/i.test(key)) return;
+    const t = lookup(key); if (t == null || t === key) return;
+    const v = raw.match(/^\s*/)[0] + t + raw.match(/\s*$/)[0];
+    if (!changed.has(node)) changed.set(node, { text: raw });
+    lastSet.set(node, v); node.textContent = v;
+  }
+  function trAttrs(el) {
+    for (const a of I18N_ATTRS) {
+      const raw = el.getAttribute(a); if (!raw || !/[a-z]/i.test(raw)) continue;
+      const t = lookup('@' + normText(raw)) ?? lookup(normText(raw)); if (t == null) continue;
+      const rec = changed.get(el) || {}; rec.attrs = rec.attrs || {};
+      if (!(a in rec.attrs)) rec.attrs[a] = raw; changed.set(el, rec); el.setAttribute(a, t);
+    }
+  }
+  function trEl(el) {
+    if (I18N_SKIP.has(el.tagName) || el.closest('[translate="no"]')) return;
+    trAttrs(el);
+    if (isUnit(el)) {
+      const t = lookup(unitKey(el));
+      if (t != null) { const rec = changed.get(el) || {}; if (!rec.html) rec.html = el.innerHTML; changed.set(el, rec); el.innerHTML = t; lastSet.set(el, el.innerHTML); return; }
+    }
+    for (const c of [...el.childNodes]) { if (c.nodeType === 3) trText(c); else if (c.nodeType === 1) trEl(c); }
+  }
+  function translatePage() {
+    if (!changed.has(document)) { const t = lookup(normText(document.title)); if (t) { changed.set(document, { title: document.title }); document.title = t; } }
+    trEl(document.body);
+    if (observer) return;
+    observer = new MutationObserver((muts) => {
+      for (const m of muts) {
+        if (m.type === 'characterData') { if (lastSet.get(m.target) !== m.target.textContent) { changed.delete(m.target); trText(m.target); } continue; }
+        if (m.type === 'attributes') { trAttrs(m.target); continue; }
+        if (lastSet.has(m.target) && lastSet.get(m.target) === m.target.innerHTML) continue;
+        m.addedNodes.forEach((n) => { if (n.nodeType === 3) trText(n); else if (n.nodeType === 1 && n.isConnected) { const p = n.parentElement; if (p && isUnit(p) && lookup(unitKey(p)) != null) trEl(p); else trEl(n); } });
+      }
+    });
+    observer.observe(document.body, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['placeholder', 'aria-label', 'title'] });
+  }
+  function restoreEnglish() {
+    if (observer) { observer.disconnect(); observer = null; }
+    for (const [node, rec] of changed) {
+      if (node === document) { document.title = rec.title; continue; }
+      if (rec.text != null) node.textContent = rec.text;
+      if (rec.html != null) node.innerHTML = rec.html;
+      if (rec.attrs) for (const a in rec.attrs) node.setAttribute(a, rec.attrs[a]);
+    }
+    changed.clear();
+  }
   function applyLang() {
-    const l = lang(); const d = dict[l] || dict.en;
+    const l = lang();
     document.documentElement.lang = l === 'fil' ? 'fil' : 'en';
-    document.querySelectorAll('[data-i18n]').forEach((el) => { const v = d[el.dataset.i18n]; if (v) el.textContent = v; });
-    document.querySelectorAll('[data-i18n-ph]').forEach((el) => { const v = d[el.dataset.i18nPh]; if (v) el.placeholder = v; });
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === l)));
+    if (l === 'fil') translatePage(); else restoreEnglish();
+  }
+  // For checking coverage: lists text in the page that has no Filipino yet.
+  function missingFil(root) {
+    const out = new Set();
+    (function walk(el) {
+      if (I18N_SKIP.has(el.tagName) || el.closest('[translate="no"]')) return;
+      for (const a of I18N_ATTRS) { const v = el.getAttribute(a); if (v && /[a-z]/i.test(v) && lookup('@' + normText(v)) == null && lookup(normText(v)) == null) out.add('@' + normText(v)); }
+      if (isUnit(el) && lookup(unitKey(el)) == null) { out.add(unitKey(el)); }
+      if (isUnit(el)) return;
+      for (const c of el.childNodes) { if (c.nodeType === 3) { const k = normText(c.textContent); if (k && /[a-z]/i.test(k) && lookup(k) == null) out.add(k); } else if (c.nodeType === 1) walk(c); }
+    })(root || document.body);
+    return [...out];
   }
 
   /* ---------- Header / footer ---------- */
@@ -145,8 +219,8 @@
     const cur = (k) => (k === active ? ' aria-current="page"' : '');
     return `
 <div class="topbar"><div class="container">
-  <span class="msg" data-i18n="top">${dict.en.top}</span>
-  <div class="lang" role="group" aria-label="Language">
+  <span class="msg">Every seller confirms your order before you pay · Pay with GCash, Maya or InstaPay</span>
+  <div class="lang" role="group" aria-label="Language" translate="no">
     <button type="button" data-lang="en" aria-pressed="true">English</button>
     <button type="button" data-lang="fil" aria-pressed="false">Filipino</button>
   </div>
@@ -157,19 +231,19 @@
   <form class="search" role="search" action="index.html#featured" method="get">
     <label for="site-search" class="sr-only">Search Iskaparate</label>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#565B73" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="site-search" name="q" type="search" data-i18n-ph="searchPh" placeholder="${dict.en.searchPh}">
-    <button type="submit" data-i18n="search">Search</button>
+    <input id="site-search" name="q" type="search" placeholder="Search ube halaya, banig, aircon cleaning…">
+    <button type="submit">Search</button>
   </form>
   <nav class="mainnav" id="mainnav" aria-label="Main">
-    <a href="index.html#categories" data-i18n="categories">Categories</a>
-    <a href="index.html#wholesale" data-i18n="wholesale">Wholesale</a>
-    <a href="sell.html"${cur('sell')} data-i18n="sell">Become a vendor</a>
-    <a href="academy.html" class="nav-academy"${cur('academy')}><span data-i18n="academy">Iskaparate Academy</span><span class="nav-new">Free</span></a>
+    <a href="index.html#categories">Categories</a>
+    <a href="index.html#wholesale">Wholesale</a>
+    <a href="sell.html"${cur('sell')}>Become a vendor</a>
+    <a href="academy.html" class="nav-academy"${cur('academy')}><span>Iskaparate Academy</span><span class="nav-new">Free</span></a>
     <a href="cart.html" class="cart-link"${cur('cart')}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D2140" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
-      <span data-i18n="cart">Cart</span><span class="cart-count" aria-label="items in cart">0</span>
+      <span>Cart</span><span class="cart-count" aria-label="items in cart">0</span>
     </a>
-    <a href="find.html" class="btn btn-outline"${cur('find')} data-i18n="signin">Can’t find it?</a>
+    <a href="find.html" class="btn btn-outline"${cur('find')}>Can’t find it?</a>
   </nav>
 </div></header>`;
   }
@@ -180,29 +254,29 @@
   <div class="grid" style="--min:200px;--g:28px">
     <div class="stack" style="--g:10px">
       <img src="assets/logo-iskaparate.png" alt="Iskaparate" width="176" height="55" class="brand-logo">
-      <p class="small muted" style="line-height:1.55" data-i18n="footAbout">${dict.en.footAbout}</p>
+      <p class="small muted" style="line-height:1.55">An online mall for proud Filipino brands, helping nanays and micro-entrepreneurs sell online since 2020.</p>
     </div>
-    <nav aria-label="Shop"><span data-i18n="fShop">Shop</span>
+    <nav aria-label="Shop"><span>Shop</span>
       <a href="index.html?cat=food#featured">Food and pasalubong</a>
       <a href="index.html?cat=crafts#featured">Crafts and weaves</a>
       <a href="index.html?cat=services#featured">Services</a>
       <a href="index.html#wholesale">Wholesale</a>
     </nav>
-    <nav aria-label="Sell"><span data-i18n="fSell">Sell and partner</span>
+    <nav aria-label="Sell"><span>Sell and partner</span>
       <a href="sell.html">Become a vendor</a>
       <a href="academy.html">Iskaparate Academy</a>
       <a href="info.html#how-shops-run">How we run vendors’ shops</a>
       <a href="info.html#partners">Partner organisations</a>
       <a href="find.html">Find any item for me</a>
     </nav>
-    <nav aria-label="Help"><span data-i18n="fHelp">Help</span>
+    <nav aria-label="Help"><span>Help</span>
       <a href="info.html#payments">How payments are held</a>
       <a href="info.html#shipping">Delivery and returns</a>
       <a href="info.html#privacy">Privacy notice</a>
       <a href="info.html#terms">Terms</a>
     </nav>
   </div>
-  <div class="footer-base"><span data-i18n="fMarket">${dict.en.fMarket}</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.com</span></div>
+  <div class="footer-base"><span>Iskaparate is a marketplace: every item is sold by an independent seller.</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.ph</span></div>
 </div></footer>`;
   }
 
@@ -260,5 +334,5 @@
     applyLang();
   });
 
-  window.ISK = { catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
+  window.ISK = { missingFil, catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
 })();
