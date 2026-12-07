@@ -8,7 +8,7 @@
   /* ---------- Catalogue (sample data from the prototype) ---------- */
   // deliver: 'seller' = the vendor delivers herself in her area; 'courier' = booked courier
   const shops = {
-    rosa: { name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', deliver: 'seller', deliverNote: 'Aling Rosa delivers herself within Quezon City and nearby cities', fee: 100, url: 'shop.html' },
+    rosa: { name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', deliver: 'seller', deliverNote: 'Aling Rosa delivers herself within Quezon City and nearby cities', fee: 100, url: 'shop' },
     habi: { name: 'Habi Iloilo Weaves', area: 'Iloilo City', deliver: 'courier', fee: 180 },
     nena: { name: 'Tita Nena’s Pantry', area: 'Batangas', deliver: 'courier', fee: 180 },
     cora: { name: 'Matamis ni Lola Cora', short: 'Lola Cora', area: 'Bulacan', deliver: 'seller', deliverNote: 'Lola Cora’s family delivers within Bulacan and North Metro Manila', fee: 120 },
@@ -226,24 +226,24 @@
   </div>
 </div></div>
 <header class="site-header"><div class="container bar">
-  <a class="brand" href="index.html"><img src="assets/logo-iskaparate.png" alt="Iskaparate home" width="160" height="50" class="brand-logo"></a>
+  <a class="brand" href="/"><img src="assets/logo-iskaparate.png" alt="Iskaparate home" width="160" height="50" class="brand-logo"></a>
   <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mainnav" aria-label="Menu"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D2140" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
-  <form class="search" role="search" action="index.html#featured" method="get">
+  <form class="search" role="search" action="/#featured" method="get">
     <label for="site-search" class="sr-only">Search Iskaparate</label>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#565B73" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
     <input id="site-search" name="q" type="search" placeholder="Search ube halaya, banig, aircon cleaning…">
     <button type="submit">Search</button>
   </form>
   <nav class="mainnav" id="mainnav" aria-label="Main">
-    <a href="index.html#categories">Categories</a>
-    <a href="index.html#wholesale">Wholesale</a>
-    <a href="sell.html"${cur('sell')}>Become a vendor</a>
-    <a href="academy.html" class="nav-academy"${cur('academy')}><span>Iskaparate Academy</span><span class="nav-new">Free</span></a>
-    <a href="cart.html" class="cart-link"${cur('cart')}>
+    <a href="/#categories">Categories</a>
+    <a href="/#wholesale">Wholesale</a>
+    <a href="sell"${cur('sell')}>Become a vendor</a>
+    <a href="academy" class="nav-academy"${cur('academy')}><span>Iskaparate Academy</span><span class="nav-new">Free</span></a>
+    <a href="cart" class="cart-link"${cur('cart')}>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1D2140" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11.2a2 2 0 002 1.6h7.7a2 2 0 002-1.5L21 8H6.2"/><circle cx="10" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>
       <span>Cart</span><span class="cart-count" aria-label="items in cart">0</span>
     </a>
-    <a href="find.html" class="btn btn-outline"${cur('find')}>Can’t find it?</a>
+    <a href="find" class="btn btn-outline"${cur('find')}>Can’t find it?</a>
   </nav>
 </div></header>`;
   }
@@ -257,23 +257,23 @@
       <p class="small muted" style="line-height:1.55">An online mall for proud Filipino brands, helping nanays and micro-entrepreneurs sell online since 2020.</p>
     </div>
     <nav aria-label="Shop"><span>Shop</span>
-      <a href="index.html?cat=food#featured">Food and pasalubong</a>
-      <a href="index.html?cat=crafts#featured">Crafts and weaves</a>
-      <a href="index.html?cat=services#featured">Services</a>
-      <a href="index.html#wholesale">Wholesale</a>
+      <a href="/?cat=food#featured">Food and pasalubong</a>
+      <a href="/?cat=crafts#featured">Crafts and weaves</a>
+      <a href="/?cat=services#featured">Services</a>
+      <a href="/#wholesale">Wholesale</a>
     </nav>
     <nav aria-label="Sell"><span>Sell and partner</span>
-      <a href="sell.html">Become a vendor</a>
-      <a href="academy.html">Iskaparate Academy</a>
-      <a href="info.html#how-shops-run">How we run vendors’ shops</a>
-      <a href="info.html#partners">Partner organisations</a>
-      <a href="find.html">Find any item for me</a>
+      <a href="sell">Become a vendor</a>
+      <a href="academy">Iskaparate Academy</a>
+      <a href="info#how-shops-run">How we run vendors’ shops</a>
+      <a href="info#partners">Partner organisations</a>
+      <a href="find">Find any item for me</a>
     </nav>
     <nav aria-label="Help"><span>Help</span>
-      <a href="info.html#payments">How payments are held</a>
-      <a href="info.html#shipping">Delivery and returns</a>
-      <a href="info.html#privacy">Privacy notice</a>
-      <a href="info.html#terms">Terms</a>
+      <a href="info#payments">How payments are held</a>
+      <a href="info#shipping">Delivery and returns</a>
+      <a href="info#privacy">Privacy notice</a>
+      <a href="info#terms">Terms</a>
     </nav>
   </div>
   <div class="footer-base"><span>Iskaparate is a marketplace: every item is sold by an independent seller.</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.ph</span></div>
@@ -297,7 +297,7 @@
 
   function productCard(p, opts) {
     opts = opts || {};
-    const href = 'product.html?id=' + encodeURIComponent(p.id) + (opts.size ? '&size=' + opts.size : '');
+    const href = 'product?id=' + encodeURIComponent(p.id) + (opts.size ? '&size=' + opts.size : '');
     return `<a class="pcard" href="${href}">
   <div class="ph">${p.img ? `<img src="${p.img}" alt="${esc(opts.name || p.cardName || p.name)}" loading="lazy">` : ''}<span class="ph-tag">${esc(opts.tag || p.tag)}</span></div>
   <div class="pcard-body">

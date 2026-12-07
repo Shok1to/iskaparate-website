@@ -22,7 +22,7 @@
     <p style="font-size:18px;line-height:1.55;color:var(--text-2);max-width:34em">Every shop is checked by Iskaparate, and many are vouched for by their cooperative or foundation. Order home-cooked food, crafts and services from sellers across Luzon, Visayas and Mindanao.</p>
     <div class="row">
       <a href="#featured" class="btn btn-primary">Start shopping</a>
-      <a href="find.html" class="btn btn-outline">Can’t find it? Ask us</a>
+      <a href="find" class="btn btn-outline">Can’t find it? Ask us</a>
     </div>
   </div>
   <figure class="stack" style="margin:0">
@@ -42,7 +42,7 @@
       <div class="shelf-row">
         <div class="ph" style="height:100px"><img src="assets/img/adobo.jpg" alt=""><span>Party tray</span></div>
         <div class="ph" style="height:84px"><img src="assets/img/piaya.jpg" alt=""><span>Piaya</span></div>
-        <a href="sell.html" class="shelf-empty" tabindex="-1">Your products here</a>
+        <a href="sell" class="shelf-empty" tabindex="-1">Your products here</a>
       </div>
     </div>
     <figcaption class="small" style="line-height:1.5;color:var(--text-3)">Iskaparate: the old word for an estante, the shelf where a shop shows its best.</figcaption>
@@ -77,7 +77,7 @@
       <h2 class="h2" id="featured-title">Fresh this week</h2>
       <p class="muted" id="featured-sub">Every order is confirmed by the seller before you pay.</p>
     </div>
-    <a href="shop.html" style="font-weight:600" id="featured-link">See all shops</a>
+    <a href="shop" style="font-weight:600" id="featured-link">See all shops</a>
   </div>
   <div class="grid" style="--g:20px" id="product-grid"></div>
 </section>
@@ -101,7 +101,7 @@
         <span class="pill">ID-verified seller</span>
         <span class="pill pill-cream">Endorsed by [PARTNER COOPERATIVE]</span>
       </div>
-      <a href="shop.html" class="btn btn-primary" style="align-self:flex-start">Visit Kusina ni Aling Rosa</a>
+      <a href="shop" class="btn btn-primary" style="align-self:flex-start">Visit Kusina ni Aling Rosa</a>
     </div>
   </div>
 </section>
@@ -112,7 +112,7 @@
       <p class="eyebrow">Wholesale</p>
       <h2 class="display" style="font-size:38px;line-height:1.08">Buying for your sari-sari store, office or event?</h2>
       <p class="lead">Approved resellers see wholesale prices and minimum order quantities, and can ask a seller for a quote on large orders.</p>
-      <a href="info.html#resellers" class="btn btn-gold" style="align-self:flex-start">Apply as a reseller</a>
+      <a href="info#resellers" class="btn btn-gold" style="align-self:flex-start">Apply as a reseller</a>
     </div>
     <div class="stack" style="background:#fff;color:var(--navy);border-radius:18px;padding:22px;--g:14px">
       <div class="row between baseline"><span class="bold" style="font-size:17px">Dried mangoes, 250 g</span><span class="small" style="color:var(--text-3)">Cebu Tamis Co-op</span></div>
@@ -133,7 +133,7 @@
       <h2 class="display" style="font-size:30px;line-height:1.1">Can’t find what you need? We’ll find it for you.</h2>
       <p class="lead">We check our own vendors first, then other trusted shops, and send you the options and prices. You pay only for the one you choose.</p>
     </div>
-    <a href="find.html" class="btn btn-primary btn-lg">Ask Iskaparate</a>
+    <a href="find" class="btn btn-primary btn-lg">Ask Iskaparate</a>
   </div>
 </section>
 
@@ -148,8 +148,8 @@
     <li class="card stack" style="--g:10px;border-radius:18px"><span class="step-num">3</span><span class="bold" style="font-size:18px">Confirm orders by text, then deliver</span><span style="font-size:15px;line-height:1.5;color:var(--text-3)">We text you each order. Say yes, deliver it yourself or hand it to the courier, and get paid to your GCash or Maya.</span></li>
   </ol>
   <div class="row" style="--g:12px 20px">
-    <a href="sell.html" class="btn btn-primary">Apply to be a vendor</a>
-    <a href="info.html#partners" style="font-weight:600">Partner organisations: invite your members</a>
+    <a href="sell" class="btn btn-primary">Apply to be a vendor</a>
+    <a href="info#partners" style="font-weight:600">Partner organisations: invite your members</a>
   </div>
 </section>
 
@@ -196,13 +196,13 @@
     const t = document.getElementById('featured-title');
     t.textContent = label;
     document.getElementById('featured-sub').textContent = list.length ? `${list.length} item${list.length === 1 ? '' : 's'} from checked sellers.` : 'None of our vendors have this yet.';
-    if (!list.length && q) document.getElementById('featured-sub').innerHTML = `None of our vendors have this yet. <a href="find.html?q=${encodeURIComponent(params.get('q'))}" style="font-weight:700">Ask us to find it for you</a>`;
-    const l = document.getElementById('featured-link'); l.textContent = 'Clear search'; l.href = 'index.html#featured';
+    if (!list.length && q) document.getElementById('featured-sub').innerHTML = `None of our vendors have this yet. <a href="find?q=${encodeURIComponent(params.get('q'))}" style="font-weight:700">Ask us to find it for you</a>`;
+    const l = document.getElementById('featured-link'); l.textContent = 'Clear search'; l.href = '/#featured';
   }
   grid.innerHTML = list.map((p) => productCard(p)).join('');
 
   document.getElementById('bundle-grid').innerHTML = products.filter((p) => p.bundle).map((b) => `
-    <a href="product.html?id=${b.id}" class="pcard grid" style="--min:180px;--g:18px;border-radius:18px;padding:16px">
+    <a href="product?id=${b.id}" class="pcard grid" style="--min:180px;--g:18px;border-radius:18px;padding:16px">
       <div class="ph" style="min-height:170px;border-radius:12px"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
       <div class="stack" style="--g:8px;justify-content:center">
         <span class="xs bold" style="color:var(--brown)">${esc(b.from)}</span>

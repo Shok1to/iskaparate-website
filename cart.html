@@ -18,7 +18,7 @@
   <div id="empty" class="card stack" style="--g:14px;align-items:flex-start;padding:32px" hidden>
     <h2 class="h3">Your cart is empty</h2>
     <p class="muted">Find home-cooked food, crafts and services from checked sellers.</p>
-    <div class="row"><a href="index.html#featured" class="btn btn-primary">Start shopping</a><button type="button" class="btn btn-quiet" id="restore">Prototype: restore sample cart</button></div>
+    <div class="row"><a href="/#featured" class="btn btn-primary">Start shopping</a><button type="button" class="btn btn-quiet" id="restore">Prototype: restore sample cart</button></div>
   </div>
 
   <div class="split" id="filled">
@@ -31,7 +31,7 @@
         <div class="row between muted"><span>Delivery</span><span id="delivery-total"></span></div>
         <div class="row between bold" style="padding-top:12px;border-top:1px solid var(--line-2);font-size:18px"><span>So far</span><span id="so-far"></span></div>
       </div>
-      <a href="checkout.html" class="btn btn-primary btn-block" style="min-height:54px;font-weight:700" id="go"></a>
+      <a href="checkout" class="btn btn-primary btn-block" style="min-height:54px;font-weight:700" id="go"></a>
       <ol class="stack small muted" style="margin:0;padding:0 0 0 20px;--g:8px;line-height:1.5" id="how-it-works"></ol>
       <p class="xs muted" id="leave-note">You can leave while you wait. We text you a link when the seller answers.</p>
     </aside>
@@ -53,13 +53,13 @@
     if (!groups.length) return;
 
     groupsEl.innerHTML = groups.map((g) => {
-      const shopName = g.shopId === 'rosa' ? `<a href="shop.html" style="font-weight:700;font-size:17px;text-decoration:none">${esc(g.shop.name)}</a>` : `<span class="bold" style="font-size:17px">${esc(g.shop.name)}</span>`;
+      const shopName = g.shopId === 'rosa' ? `<a href="shop" style="font-weight:700;font-size:17px;text-decoration:none">${esc(g.shop.name)}</a>` : `<span class="bold" style="font-size:17px">${esc(g.shop.name)}</span>`;
       const badge = '<span class="pill pill-cream">Seller confirms before you pay</span>';
       const lines = g.lines.map((l) => `
         <div class="row" style="padding:18px 20px;--g:16px">
           <div class="ph" style="width:88px;height:88px;border-radius:12px;flex:none">${l.product.img ? `<img src="${l.product.img}" alt="">` : ''}</div>
           <div class="stack" style="flex:1 1 200px;--g:4px">
-            <a href="product.html?id=${l.product.id}${l.size ? '&size=' + l.size : ''}" style="font-weight:600;font-size:16px;text-decoration:none">${esc(l.name)}</a>
+            <a href="product?id=${l.product.id}${l.size ? '&size=' + l.size : ''}" style="font-weight:600;font-size:16px;text-decoration:none">${esc(l.name)}</a>
             <span class="small muted">${fmt(l.unit)} each · ${esc(l.product.lead)}</span>
             <button type="button" class="small" style="align-self:flex-start;padding:0;min-height:28px;background:none;border:0;color:var(--text-2);cursor:pointer;text-decoration:underline" data-remove="${l.key}">Remove</button>
           </div>

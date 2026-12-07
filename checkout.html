@@ -35,7 +35,7 @@
   const sentDay = now.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
 
   if (!groups.length) {
-    root.innerHTML = `<h1 class="h1">Checkout</h1><div class="card stack" style="--g:14px;align-items:flex-start;padding:32px"><h2 class="h3">Nothing to check out yet</h2><p class="muted">Your cart is empty.</p><a class="btn btn-primary" href="index.html#featured">Start shopping</a></div>`;
+    root.innerHTML = `<h1 class="h1">Checkout</h1><div class="card stack" style="--g:14px;align-items:flex-start;padding:32px"><h2 class="h3">Nothing to check out yet</h2><p class="muted">Your cart is empty.</p><a class="btn btn-primary" href="/#featured">Start shopping</a></div>`;
     return;
   }
   // No made-to-order items: everything is ready to pay
@@ -51,7 +51,7 @@
     if (state.reply === 'waiting') return `<div class="row note note-warm" style="--g:14px;flex-wrap:nowrap"><span class="pulse" aria-hidden="true"></span><div class="stack" style="--g:2px"><span class="bold">Waiting for ${esc(who)} to confirm</span><span class="small muted">We texted the seller at ${sentAt}. Most answer within 30 minutes; after 2 hours the request closes and nothing is charged.</span></div></div>`;
     if (state.reply === 'counter') return `<div class="stack note note-warm" style="--g:12px;padding:16px"><span class="bold">${esc(who)} suggested a change</span><p style="font-size:15px;line-height:1.5">${g.shopId === 'rosa' ? '“Fully booked Saturday. I can have both jars ready <strong>Sunday 15 Dec, 10 am to 12 nn</strong>, same price.”' : '“I can have it ready <strong>one day later</strong>, same price.”'}</p><div class="row" style="--g:8px"><button type="button" class="btn btn-primary btn-sm" data-act="takeCounter" style="font-weight:700">Accept ${g.shopId === 'rosa' ? 'Sunday' : 'new date'}</button><button type="button" class="btn btn-outline btn-sm" data-act="refuseCounter">No thanks, remove item</button></div></div>`;
     if (state.reply === 'accepted') return `<div class="row note note-green" style="--g:12px;flex-wrap:nowrap">${tick()}<div class="stack" style="--g:2px"><span class="bold">Accepted by ${esc(who)}</span><span class="small" style="color:#3F4A45">Delivery ${state.counterTaken && g.shopId === 'rosa' ? 'Sun 15 Dec, 10 am to 12 nn' : esc(g.meta.date || 'on the date you asked for')}</span></div></div>`;
-    return `<div class="stack note note-grey" style="--g:6px"><span class="bold">${esc(who)} can’t take this order. Nothing was charged for it.</span><a href="index.html#featured" class="small bold">See similar shops</a></div>`;
+    return `<div class="stack note note-grey" style="--g:6px"><span class="bold">${esc(who)} can’t take this order. Nothing was charged for it.</span><a href="/#featured" class="small bold">See similar shops</a></div>`;
   }
   function tick() { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>'; }
 
@@ -61,7 +61,7 @@
         <span style="width:64px;height:64px;border-radius:999px;background:var(--green-bg);display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
         <h1 class="display" style="font-size:36px">Paid ${fmt(state.paidTotal)}. Thank you!</h1>
         <p class="muted" style="font-size:16px;line-height:1.6;max-width:34em">Iskaparate is holding your payment. Each seller is paid after your order arrives and the 3-day return window passes. We sent the details by text and email.</p>
-        <a href="order.html" class="btn btn-primary" style="min-height:52px;font-weight:700">Track your order</a>
+        <a href="order" class="btn btn-primary" style="min-height:52px;font-weight:700">Track your order</a>
         <button type="button" class="btn btn-quiet" data-act="restart">Prototype: start over with the sample cart</button>
       </section>`;
       return;
@@ -92,7 +92,7 @@
               <button type="button" class="chip chip-md" data-act="simDecline">Seller declines or doesn’t answer</button>
               <button type="button" class="btn btn-quiet" data-act="simReset">Start over</button>
             </div>
-            <a href="seller-request.html" class="small bold">See what the seller sees on their phone</a>
+            <a href="seller-request" class="small bold">See what the seller sees on their phone</a>
           </section>` : ''}
         </div>
         <aside aria-label="Payment" class="side card stack" style="--g:16px;border-radius:18px;flex-basis:340px">
@@ -107,7 +107,7 @@
             </fieldset>
             <button type="button" class="btn btn-primary btn-lg" data-act="pay">Pay ${fmt(total())} with ${m.label}</button>
             <p class="xs muted" style="line-height:1.5">You approve the payment in your GCash, Maya or bank app. Iskaparate never sees your PIN or bank login.</p>` :
-            '<div class="note note-grey small muted">Nothing will be charged. <a href="index.html#featured">Keep shopping</a></div>'}
+            '<div class="note note-grey small muted">Nothing will be charged. <a href="/#featured">Keep shopping</a></div>'}
         </aside>
       </div>`;
   }
@@ -134,7 +134,7 @@
       state.paid = true;
       window.scrollTo(0, 0);
     }
-    if (act === 'restart') { cart.reset(); location.href = 'cart.html'; return; }
+    if (act === 'restart') { cart.reset(); location.href = 'cart'; return; }
     render();
   });
   render();

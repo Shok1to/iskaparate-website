@@ -24,7 +24,7 @@
       <div class="stack" style="--g:10px">
         <span class="pill pill-cream" style="align-self:flex-start" id="badge"></span>
         <h1 class="h1" id="name"></h1>
-        <a href="shop.html" style="font-size:15px;font-weight:600" id="shop-link"></a>
+        <a href="shop" style="font-size:15px;font-weight:600" id="shop-link"></a>
         <span class="display" style="font-size:32px" id="unit-price"></span>
       </div>
 
@@ -62,7 +62,7 @@
 
       <div class="row between note note-warm" style="--g:8px 16px;border-radius:16px" id="resale" hidden>
         <span class="small" style="line-height:1.5" id="resale-text"></span>
-        <a href="info.html#resellers" class="small bold">Apply as a reseller</a>
+        <a href="info#resellers" class="small bold">Apply as a reseller</a>
       </div>
     </div>
   </div>
@@ -88,8 +88,8 @@
   document.title = p.name + ' — ' + shop.name + ' — Iskaparate.ph';
 
   document.getElementById('crumbs').innerHTML =
-    `<a href="index.html">Home</a><span aria-hidden="true">/</span><a href="index.html?cat=${p.cat}#featured">${catNames[p.cat] || 'Products'}</a><span aria-hidden="true">/</span>` +
-    (p.shop === 'rosa' ? `<a href="shop.html">${esc(shop.name)}</a>` : `<span>${esc(shop.name)}</span>`);
+    `<a href="/">Home</a><span aria-hidden="true">/</span><a href="/?cat=${p.cat}#featured">${catNames[p.cat] || 'Products'}</a><span aria-hidden="true">/</span>` +
+    (p.shop === 'rosa' ? `<a href="shop">${esc(shop.name)}</a>` : `<span>${esc(shop.name)}</span>`);
   document.getElementById('name').textContent = p.name;
   const sl = document.getElementById('shop-link');
   sl.textContent = shop.name + (p.shop === 'rosa' ? ' · 4.9 from 128 reviews' : '');
@@ -113,7 +113,7 @@
 
   const details = [`<div class="card stack" style="--g:10px"><h2 style="font-size:18px">About this item</h2><p style="font-size:15px;line-height:1.6" class="muted">${esc(p.desc)}</p></div>`];
   if (p.ingredients) details.push(`<div class="card stack" style="--g:10px"><h2 style="font-size:18px">Ingredients and allergens</h2><p style="font-size:15px;line-height:1.6" class="muted">${esc(p.ingredients)}</p><p style="font-size:15px;font-weight:600">${esc(p.allergens)}</p></div>`);
-  details.push(`<div class="card stack" style="--g:10px"><h2 style="font-size:18px">Sold by</h2><p style="font-size:15px;line-height:1.6" class="muted">${esc(shop.name)}, an independent seller checked by Iskaparate. Iskaparate is the marketplace, not the seller.</p>${p.shop === 'rosa' ? '<a href="shop.html" style="font-weight:600;font-size:15px">Visit the shop</a>' : ''}</div>`);
+  details.push(`<div class="card stack" style="--g:10px"><h2 style="font-size:18px">Sold by</h2><p style="font-size:15px;line-height:1.6" class="muted">${esc(shop.name)}, an independent seller checked by Iskaparate. Iskaparate is the marketplace, not the seller.</p>${p.shop === 'rosa' ? '<a href="shop" style="font-weight:600;font-size:15px">Visit the shop</a>' : ''}</div>`);
   document.getElementById('details').innerHTML = details.join('');
 
   function unit() { return p.sizes ? p.sizes.find((s) => s.id === state.size).price : p.price; }
@@ -139,7 +139,7 @@
     if (dateInput.value) meta.date = new Date(dateInput.value + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     cart.setShopMeta(p.shop, meta);
     toast('Added to cart');
-    setTimeout(() => { location.href = 'cart.html'; }, 600);
+    setTimeout(() => { location.href = 'cart'; }, 600);
   });
   render();
 })();

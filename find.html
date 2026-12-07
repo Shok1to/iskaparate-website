@@ -87,7 +87,7 @@
       req.want = text;
       const found = search(text); req.ours = found.length;
       if (found.length) {
-        bot(`Our vendors have ${found.length === 1 ? 'this' : 'these'}:<div class="stack" style="--g:8px;margin-top:10px">${found.map((p) => `<a class="mini" href="product.html?id=${p.id}"><div class="ph">${p.img ? `<img src="${p.img}" alt="">` : ''}</div><span class="stack" style="--g:2px"><span class="bold small">${esc(p.cardName || p.name)}</span><span class="small">${p.priceText || fmt(p.price)}</span></span></a>`).join('')}</div>`,
+        bot(`Our vendors have ${found.length === 1 ? 'this' : 'these'}:<div class="stack" style="--g:8px;margin-top:10px">${found.map((p) => `<a class="mini" href="product?id=${p.id}"><div class="ph">${p.img ? `<img src="${p.img}" alt="">` : ''}</div><span class="stack" style="--g:2px"><span class="bold small">${esc(p.cardName || p.name)}</span><span class="small">${p.priceText || fmt(p.price)}</span></span></a>`).join('')}</div>`,
           () => bot('Is that what you need, or should I also check other trusted online shops for you?', () => quick(['That’s what I need', 'Check other shops too'])));
         step = 'afterOurs';
       } else {
