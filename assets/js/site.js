@@ -298,7 +298,9 @@
     try {
       const res = await fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/' + table, {
         method: 'POST',
-        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        headers: Object.assign({ apikey: cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+          // Older "anon" keys are JWTs and also go in Authorization; new sb_publishable_ keys must not.
+          /^eyJ/.test(cfg.anonKey) ? { Authorization: 'Bearer ' + cfg.anonKey } : {}),
         body: JSON.stringify(row)
       });
       if (!res.ok) { console.error('Supabase', table, res.status, await res.text()); return { ok: false }; }

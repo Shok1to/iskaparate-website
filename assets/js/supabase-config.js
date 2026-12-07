@@ -6,6 +6,6 @@
    NEVER put the service_role / secret key here.
    While these are empty, forms keep working and save only in the visitor's browser (prototype mode). */
 window.ISK_SUPABASE = {
-  url: '',
-  anonKey: ''
+  url: 'https://xeubkomysonbejrnzban.supabase.co',
+  anonKey: 'sb_publishable_y4ZevI6Z8x4ErEqdvP2oZQ_MVUDQeXs'
 };
