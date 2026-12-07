@@ -50,6 +50,7 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -111,10 +112,22 @@
       const d = text.replace(/\D/g, '').replace(/^63/, '').replace(/^0/, '');
       if (!/^9\d{9}$/.test(d)) { bot('That doesn’t look like a mobile number. Please type it like 0917 123 4567.'); return; }
       req.phone = d; input.removeAttribute('inputmode');
-      const list = store.get('isk-sourcing', []); list.unshift({ ...req, at: Date.now() }); store.set('isk-sourcing', list);
-      bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices within [RESPONSE TIME]. You pay only for the one you choose.`,
-        () => quick(['Prototype: show a sample reply', 'Look for something else']));
-      step = 'done';
+      step = 'sending';
+      const t = add('<span class="typing">typing…</span>');
+      ISK.submitForm('find_requests', { wants: req.want, budget: req.budget || null, needed_when: req.when || null, deliver_to: req.where || null, mobile: d }).then((result) => {
+        t.remove();
+        if (!result.ok) {
+          step = 'phone';
+          bot('Sorry, I couldn’t send that. Please check your internet connection and type your mobile number again.');
+          return;
+        }
+        const list = store.get('isk-sourcing', []); list.unshift({ ...req, at: Date.now() }); store.set('isk-sourcing', list);
+        step = 'done';
+        bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices within [RESPONSE TIME]. You pay only for the one you choose.`,
+          () => quick(['Prototype: show a sample reply', 'Look for something else']));
+      });
+    } else if (step === 'sending') {
+      return;
     } else if (step === 'done') {
       if (/sample/.test(text)) {
         const base = /Under/.test(req.budget) ? 280 : /Over/.test(req.budget) ? 1650 : 620;

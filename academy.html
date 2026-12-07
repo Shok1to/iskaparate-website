@@ -123,7 +123,7 @@
   <div id="done" class="card stack" role="status" style="--g:10px;padding:28px;border:1.5px solid var(--navy);border-radius:22px" hidden>
     <h3 class="display" style="font-size:30px">Thank you! You’re on the list.</h3>
     <p>We have received your information. Our team will call or text you within [RESPONSE TIME] to tell you about the first batch.</p>
-    <p class="xs muted">Prototype: your answers are saved only in this browser. The real form will send them to Iskaparate.</p>
+    <p class="xs muted" data-proto-note>Prototype: your answers are saved only in this browser. The real form will send them to Iskaparate.</p>
     <div class="row" style="--g:10px;margin-top:6px"><a href="/" class="btn btn-primary btn-sm">Back to shopping</a><a href="sell" class="btn btn-outline btn-sm">Become a vendor</a></div>
   </div>
 
@@ -181,7 +181,7 @@
     <div class="hp" aria-hidden="true"><label for="hp-company">Leave this box empty</label><input id="hp-company" name="company_url" tabindex="-1" autocomplete="off"></div>
 
     <p class="note" id="problem" role="alert" style="background:#FDECEA;color:#8C1D18" hidden></p>
-    <div class="row" style="--g:14px"><button type="submit" class="btn btn-primary btn-lg">Submit</button><span class="xs muted">Prototype: answers stay in this browser.</span></div>
+    <div class="row" style="--g:14px"><button type="submit" class="btn btn-primary btn-lg">Submit</button><span class="xs muted" data-proto-note>Prototype: answers stay in this browser.</span></div>
   </form>
 </section>
 
@@ -196,6 +196,7 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -238,7 +239,7 @@
   const privErr = document.getElementById('c-privacy-err');
   privacy.addEventListener('change', () => { if (privacy.checked) privErr.hidden = true; });
 
-  form.addEventListener('submit', (e) => {
+  form.addEventListener('submit', async (e) => {
     e.preventDefault();
     const problem = document.getElementById('problem'); problem.hidden = true;
     let firstBad = null;
@@ -256,6 +257,24 @@
         topics: [...topics.querySelectorAll('[aria-pressed="true"]')].map((b) => b.textContent) },
       consent: { privacy: true, marketing: document.getElementById('c-email').checked, wording: 'academy-draft-1' }
     };
+    const btn = form.querySelector('[type=submit]');
+    btn.disabled = true;
+    const result = await ISK.submitForm('academy_signups', {
+      first_name: entry.personal.first, last_name: entry.personal.last,
+      address_line1: entry.personal.addr1 || null, address_line2: entry.personal.addr2 || null,
+      city: entry.personal.city || null, province: entry.personal.province || null, zip: entry.personal.zip || null,
+      country: entry.personal.country || 'Philippines', mobile: entry.personal.mobile, landline: entry.personal.phone || null,
+      email: entry.personal.email, business_name: entry.business.name, business_type: entry.business.type,
+      sells: entry.business.sells || null, business_address: entry.business.addr1 || null, business_city: entry.business.city || null,
+      business_province: entry.business.province || null, business_phone: entry.business.phone || null,
+      business_website: entry.business.web || null, business_email: entry.business.email || null,
+      topics: entry.business.topics, privacy_consent: true, marketing_opt_in: entry.consent.marketing
+    });
+    btn.disabled = false;
+    if (!result.ok) {
+      problem.textContent = 'We couldn’t send your sign-up. Please check your internet connection and try again.';
+      problem.hidden = false; problem.focus && problem.scrollIntoView({ behavior: 'smooth', block: 'center' }); return;
+    }
     const list = store.get('isk-academy-signups', []); list.unshift(entry); store.set('isk-academy-signups', list);
     form.hidden = true;
     const done = document.getElementById('done'); done.hidden = false;

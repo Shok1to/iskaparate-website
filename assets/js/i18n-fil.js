@@ -823,6 +823,11 @@
   ]);
   P.push([/^Order #(\d+) — Iskaparate\.ph$/, 'Order #$1 — Iskaparate.ph']);
   P.push([/^From (₱[\d,]+)$/, 'Mula $1']);
+  add([
+    ['We couldn’t send your sign-up. Please check your internet connection and try again.', 'Hindi namin naipadala ang sign-up mo. Pakisuri ang internet connection mo at subukan ulit.'],
+    ['We couldn’t send your application. Please check your internet connection and try again.', 'Hindi namin naipadala ang aplikasyon mo. Pakisuri ang internet connection mo at subukan ulit.'],
+    ['Sorry, I couldn’t send that. Please check your internet connection and type your mobile number again.', 'Pasensya, hindi ko iyon naipadala. Pakisuri ang internet connection mo at i-type ulit ang mobile number mo.']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

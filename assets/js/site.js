@@ -282,6 +282,30 @@
 
   function updateCartCount() { document.querySelectorAll('.cart-count').forEach((el) => { el.textContent = cart.count(); }); }
 
+  /* ---------- Sending forms to Supabase ---------- */
+  // Inserts one row into a Supabase table through its REST API.
+  // Resolves { ok: true, sent: true } when saved in Supabase,
+  // { ok: true, sent: false } when Supabase isn't set up yet (prototype mode),
+  // { ok: false } when sending failed (no internet, server error).
+  // Hide "saved only in this browser" notes once Supabase is connected
+  document.addEventListener('DOMContentLoaded', () => {
+    const cfg = window.ISK_SUPABASE || {};
+    if (cfg.url && cfg.anonKey) document.querySelectorAll('[data-proto-note]').forEach((n) => { n.hidden = true; });
+  });
+  async function submitForm(table, row) {
+    const cfg = window.ISK_SUPABASE || {};
+    if (!cfg.url || !cfg.anonKey) return { ok: true, sent: false };
+    try {
+      const res = await fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/' + table, {
+        method: 'POST',
+        headers: { apikey: cfg.anonKey, Authorization: 'Bearer ' + cfg.anonKey, 'Content-Type': 'application/json', Prefer: 'return=minimal' },
+        body: JSON.stringify(row)
+      });
+      if (!res.ok) { console.error('Supabase', table, res.status, await res.text()); return { ok: false }; }
+      return { ok: true, sent: true };
+    } catch (e) { console.error('Supabase', table, e); return { ok: false }; }
+  }
+
   function toast(msg) {
     let t = document.querySelector('.toast');
     if (!t) { t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); document.body.appendChild(t); }
@@ -334,5 +358,5 @@
     applyLang();
   });
 
-  window.ISK = { missingFil, catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
+  window.ISK = { submitForm, missingFil, catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
 })();

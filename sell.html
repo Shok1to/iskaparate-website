@@ -91,6 +91,7 @@
       <span class="xs muted">You show it to our team during your onboarding call or visit. We record that it was checked; we don’t keep a copy on the website.</span>
     </div>
     <div class="field"><label for="partner-code">Cooperative or foundation code (if you have one)</label><input id="partner-code" class="input" type="text" placeholder="e.g. COOP-1234"></div>
+    <p class="error" id="profile-err" role="alert" hidden></p>
     <button type="submit" class="btn btn-primary btn-lg">Send my application</button>
   </form>
 
@@ -111,6 +112,7 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
 (function () {
@@ -157,11 +159,20 @@
     $('channels').innerHTML = channelDefs.map((c) => `<button type="button" class="chip" style="min-height:44px" data-c="${c}" aria-pressed="${s.channels.has(c)}">${c}</button>`).join('');
   }
   $('channels').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const c = b.dataset.c; s.channels.has(c) ? s.channels.delete(c) : s.channels.add(c); renderChannels(); });
-  document.querySelector('[data-step="profile"]').addEventListener('submit', (e) => {
+  document.querySelector('[data-step="profile"]').addEventListener('submit', async (e) => {
     e.preventDefault();
-    const first = $('your-name').value.trim().split(' ')[0];
+    const form = e.currentTarget, btn = form.querySelector('[type=submit]'), err = $('profile-err');
+    const app = { phone: s.phone, name: $('your-name').value.trim(), city: $('city').value.trim(), sells: $('what').value.trim(), channels: [...s.channels], idType: $('id-type').value, partner: $('partner-code').value.trim(), aegisConsent: $('aegis').checked };
+    btn.disabled = true; err.hidden = true;
+    const result = await ISK.submitForm('vendor_applications', {
+      mobile: app.phone, full_name: app.name, city: app.city, sells: app.sells, channels: app.channels,
+      id_type: app.idType, partner_code: app.partner || null, agreed_terms: true, ai_data_opt_in: app.aegisConsent
+    });
+    btn.disabled = false;
+    if (!result.ok) { err.textContent = 'We couldn’t send your application. Please check your internet connection and try again.'; err.hidden = false; return; }
+    const first = app.name.split(' ')[0];
     $('welcome').textContent = first ? `Thank you, ${first}! We got your application.` : 'Thank you! We got your application.';
-    ISK.store.set('isk-vendor-application', { phone: s.phone, name: $('your-name').value.trim(), city: $('city').value.trim(), sells: $('what').value.trim(), channels: [...s.channels], idType: $('id-type').value, partner: $('partner-code').value.trim(), aegisConsent: $('aegis').checked });
+    ISK.store.set('isk-vendor-application', app);
     go('done');
   });
   $('restart').addEventListener('click', () => {
