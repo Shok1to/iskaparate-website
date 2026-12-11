@@ -36,7 +36,7 @@ export async function POST(request) {
   const vendor = String(sender || '').replace(/\D/g, '').slice(-10);
   if (r.result === 'answered') {
     const offer = laterOffer(r);
-    await textAndLog(r.buyer_mobile, buyerMessage(r.status, r.order_number, r.shop_name, r.total, offer), r.order_shop_id);
+    await textAndLog(r.buyer_mobile, buyerMessage(r.status, r.order_number, r.shop_name, r.total, offer, Boolean(r.later_qty)), r.order_shop_id);
     await textAndLog(vendor, vendorAck(r.status, r.order_number, offer), r.order_shop_id);
   } else if (r.result === 'need_details') {
     await textAndLog(vendor, `Iskaparate: For order #${r.order_number}, reply L with a new date, a smaller quantity, or both. Examples: L Dec 15 / L QTY 1 / L Dec 15 QTY 1`);

@@ -105,7 +105,7 @@
   const orderText = () => `Iskaparate order #${number}\n${order.items}\nTotal PHP ${order.total} incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later, with a new date or smaller quantity (e.g. L Dec 15 or L QTY 1)\nReply N = No\nPlease answer within 2 hours.`;
   const buyerText = {
     A: () => `Iskaparate: Confirmed! ${order.shop} accepted your order #${number} (PHP ${order.total}). We will text you how to pay with GCash, Maya or InstaPay.`,
-    L: (offer) => `Iskaparate: Order Later. ${order.shop} can't do order #${number} as requested, but offers: ${offer}. We will contact you to confirm. Nothing has been charged.`,
+    L: (offer) => `Iskaparate: Order Later. ${order.shop} can't do order #${number} as requested, but offers: ${offer.text}.${offer.qty ? ' Please reorder at a later time the quantity that we cannot fulfill at this time.' : ''} We will contact you to confirm. Nothing has been charged.`,
     N: () => `Iskaparate: Decline Order. Sorry, ${order.shop} can't take your order #${number}. Nothing has been charged.`
   };
   const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' };
@@ -140,7 +140,7 @@
     canReply(false); showLater(false);
     add('vendor', offer ? 'L ' + offer.sms : r, true);
     step('Texting the customer…');
-    later(() => add('buyer', buyerText[r](offer && offer.text)), 900);
+    later(() => add('buyer', buyerText[r](offer)), 900);
     later(() => {
       add('vendor', `Iskaparate: Got it. Order #${number}: ${offer ? `LATER (${offer.text})` : said[r]}. We have texted the buyer.`);
       step('Done. The customer has the answer.'); $('send').disabled = false;
@@ -169,7 +169,8 @@
     reply('L', {
       sms: [date, qty && 'QTY ' + qty].filter(Boolean).join(' '),
       text: [date && 'new date ' + date, qty && `quantity ${qty} instead of ${order.qty}`].filter(Boolean).join(', '),
-      query: q.toString()
+      query: q.toString(),
+      qty
     });
   });
   $('reset').addEventListener('click', () => { $('send').hidden = false; reset(); });

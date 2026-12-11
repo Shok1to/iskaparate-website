@@ -84,9 +84,12 @@ export function laterOffer(r) {
   return [date && `new date ${date}`, r.later_qty && `quantity ${r.later_qty} instead of ${r.ordered_qty}`].filter(Boolean).join(', ');
 }
 
-export function buyerMessage(status, orderNumber, shopName, total, offer) {
+// Added when the vendor can only fill part of the order
+const REORDER = 'Please reorder at a later time the quantity that we cannot fulfill at this time.';
+
+export function buyerMessage(status, orderNumber, shopName, total, offer, partQuantity) {
   if (status === 'accepted') return `Iskaparate: Confirmed! ${shopName} accepted your order #${orderNumber} (${money(total)}). We will text you how to pay with GCash, Maya or InstaPay.`;
-  if (status === 'counter_offer') return `Iskaparate: Order Later. ${shopName} can't do order #${orderNumber} as requested, but offers: ${offer}. We will contact you to confirm. Nothing has been charged.`;
+  if (status === 'counter_offer') return `Iskaparate: Order Later. ${shopName} can't do order #${orderNumber} as requested, but offers: ${offer}.${partQuantity ? ' ' + REORDER : ''} We will contact you to confirm. Nothing has been charged.`;
   return `Iskaparate: Decline Order. Sorry, ${shopName} can't take your order #${orderNumber}. Nothing has been charged.`;
 }
 
