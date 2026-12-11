@@ -299,3 +299,9 @@ textarea.input { padding: 10px 12px; resize: vertical; min-height: 0; }
 .cat-label.cat-pakyawan { background: #EDEBD9; color: #4D4A33; }
 .cat-card { border-top: 5px solid var(--cat); }
 .cat-card:hover { box-shadow: 0 6px 18px rgba(65,64,66,.12); }
+
+/* Messenger chat button, bottom right of every page */
+.messenger-fab { position: fixed; right: 16px; bottom: 16px; z-index: 60; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 999px; background: var(--navy); color: var(--white); font-weight: 700; font-size: 15px; text-decoration: none; box-shadow: 0 6px 18px rgba(65,64,66,.28); }
+.messenger-fab:hover { background: #2E2D2F; }
+.messenger-fab:focus-visible { outline: 3px solid var(--gold, #D9AA27); outline-offset: 2px; }
+@media (max-width: 480px) { .messenger-fab span { display: none; } .messenger-fab { padding: 0; width: 52px; height: 52px; justify-content: center; } }

@@ -253,10 +253,22 @@
       <a href="info#shipping">Delivery and returns</a>
       <a href="info#privacy">Privacy notice</a>
       <a href="info#terms">Terms</a>
+      <a href="https://m.me/IskaparateFB" target="_blank" rel="noopener">Message us on Messenger</a>
     </nav>
   </div>
   <div class="footer-base"><span>Iskaparate is a marketplace: every item is sold by an independent seller.</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.ph</span></div>
 </div></footer>`;
+  }
+
+  // Opens a chat with the Iskaparate Facebook page in Messenger
+  const MESSENGER_URL = 'https://m.me/IskaparateFB';
+  function messengerButton() {
+    if (/\/demo\/?$/.test(location.pathname) || document.querySelector('.messenger-fab')) return;
+    const a = document.createElement('a');
+    a.className = 'messenger-fab'; a.href = MESSENGER_URL; a.target = '_blank'; a.rel = 'noopener';
+    a.setAttribute('aria-label', 'Message us on Messenger');
+    a.innerHTML = '<svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2C6.4 2 2 6.1 2 11.4c0 2.8 1.2 5.2 3.2 6.9V22l3.4-1.9c1 .3 2.2.4 3.4.4 5.6 0 10-4.1 10-9.4S17.6 2 12 2z"/><path fill="#414042" d="M5.800 14.200l3.600-5.500 2.700 2.200 3.500-2.200-3.600 5.500-2.700-2.200z"/></svg><span>Message us</span>';
+    document.body.appendChild(a);
   }
 
   function updateCartCount() { document.querySelectorAll('.cart-count').forEach((el) => { el.textContent = cart.count(); }); }
@@ -335,6 +347,7 @@
     const sh = document.querySelector('.site-header');
     if (sh) document.documentElement.style.setProperty('--header-h', sh.offsetHeight + 'px');
 
+    messengerButton();
     updateCartCount();
     applyLang();
   });
