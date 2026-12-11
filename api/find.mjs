@@ -12,7 +12,7 @@ const sites = () => String(process.env.FIND_SITES || '').split(',')
   .filter(Boolean);
 const PER_SITE = 4;
 
-const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && process.env.SERPER_API_KEY && sites().length);
+const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && process.env.SERPAPI_KEY && sites().length);
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -48,17 +48,19 @@ export function priceOf(result) {
 }
 
 async function searchSite(item, site) {
-  const res = await fetch('https://google.serper.dev/search', {
-    method: 'POST',
-    headers: { 'X-API-KEY': process.env.SERPER_API_KEY, 'Content-Type': 'application/json' },
-    body: JSON.stringify({ q: `${item} site:${site}`, gl: 'ph', num: 10 })
+  const query = new URLSearchParams({
+    engine: 'google', q: `${item} site:${site}`, gl: 'ph', google_domain: 'google.com.ph', api_key: process.env.SERPAPI_KEY
   });
+  const res = await fetch(`https://serpapi.com/search.json?${query}`);
   if (!res.ok) throw new Error(`search ${res.status} ${await res.text()}`);
   const data = await res.json();
-  return (data.organic || [])
+  return (data.organic_results || [])
     .filter((r) => r.link && onSite(r.link, site))
     .slice(0, PER_SITE)
-    .map((r) => ({ title: clean(r.title, 200), link: r.link, price: priceOf(r) }));
+    .map((r) => {
+      const shown = r.rich_snippet?.bottom?.detected_extensions || r.rich_snippet?.top?.detected_extensions || {};
+      return { title: clean(r.title, 200), link: r.link, price: priceOf({ ...r, price: shown.price, currency: shown.currency }) };
+    });
 }
 
 export async function search(wants) {

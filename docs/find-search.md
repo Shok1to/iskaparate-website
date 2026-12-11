@@ -8,13 +8,14 @@ the matches for staff. Buyers are never shown the shop names, links or product t
 ## Switching it on
 
 1. In Supabase's SQL Editor, run `supabase/migrations/20261215000000_find_options_price.sql`.
-2. Create a key at https://serper.dev (a paid search service with a free trial allowance).
+2. Create an account at https://serpapi.com and copy your API key. The free plan has a small monthly
+   allowance (250 searches when this was written), and each buyer request uses one search per shop.
 3. In Vercel → **Settings → Environment Variables**, add:
 
    | Name | Value |
    |---|---|
    | `FIND_SITES` | the web addresses to search, separated by commas |
-   | `SERPER_API_KEY` | the key from step 2 |
+   | `SERPAPI_KEY` | the key from step 2 |
    | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret key |
 
 4. Redeploy.
