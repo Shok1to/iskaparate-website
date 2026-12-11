@@ -48,8 +48,10 @@ export function priceOf(result) {
 }
 
 async function searchSite(item, site) {
+  // Google's "site:" filter returned nothing for these shops, so search by the shop's name
+  // and throw away every result that isn't on its address.
   const query = new URLSearchParams({
-    engine: 'google', q: `${item} site:${site}`, gl: 'ph', google_domain: 'google.com.ph', api_key: process.env.SERPAPI_KEY
+    engine: 'google', q: `${item} ${site.split('.')[0]} philippines`, gl: 'ph', google_domain: 'google.com.ph', api_key: process.env.SERPAPI_KEY
   });
   const res = await fetch(`https://serpapi.com/search.json?${query}`);
   if (!res.ok) throw new Error(`search ${res.status} ${await res.text()}`);

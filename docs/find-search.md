@@ -38,7 +38,8 @@ results, so they can be out of date or missing.
 
 ## How it works
 
-- `api/find.mjs` saves the request, then runs one search per shop and keeps up to 4 results each.
+- `api/find.mjs` saves the request, then runs one search per shop (the item plus the shop's name)
+  and keeps up to 4 results each.
 - Results from any other address are thrown away.
 - The browser only receives the number of matches.
 - Limits, because each search costs money: 3 requests per mobile number and 30 in total per hour.
