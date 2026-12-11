@@ -17,6 +17,7 @@ confirms it (by text message), and only then does the buyer pay.
 | [Translations](translations.md) | add or fix English and Filipino text |
 | [Database](database.md) | change tables, functions or security rules |
 | [Ordering by text message](sms-ordering.md) | work on the SMS flow and its API |
+| [Automatic search](find-search.md) | set up the search behind "Can't find it?" |
 | [Customer demo](demo.md) | show the ordering process without sending texts |
 | [Status and known gaps](status.md) | see what is real, simulated or unfinished |
 

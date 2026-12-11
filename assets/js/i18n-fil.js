@@ -908,6 +908,10 @@
     ['You declined the seller’s offer. Nothing was charged.', 'Tinanggihan mo ang alok ng nagbebenta. Walang siningil.'],
     ['You declined the offer. Nothing was charged.', 'Tinanggihan mo ang alok. Walang siningil.']
   ]);
+  add([
+    ['Good news: I’ve already found some possible matches. Our team will check them first.', 'Magandang balita: may nahanap na akong ilang posibleng tugma. Susuriin muna ito ng team namin.'],
+    ['You’ve sent a few requests already. Please try again in an hour.', 'Ilang beses ka nang nagpadala. Subukan ulit pagkalipas ng isang oras.']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

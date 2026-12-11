@@ -81,6 +81,20 @@
     return products.filter((p) => { const hay = [p.name, p.cardName, p.tag, p.desc, p.cat].join(' ').toLowerCase(); return words.some((w) => hay.includes(w)); }).slice(0, 4);
   }
 
+  // Save the request. When automatic searching is switched on, the server does both;
+  // otherwise the form is saved for the team to search by hand.
+  async function sendRequest(row) {
+    try {
+      const res = await fetch('/api/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(row) });
+      if (res.status === 429) return { ok: false, busy: true };
+      if (res.ok) {
+        const data = await res.json();
+        if (data.ok) return { ok: true, found: data.found };
+      }
+    } catch (e) { /* no server here: fall through */ }
+    return ISK.submitForm('find_requests', row);
+  }
+
   function handle(text) {
     text = String(text).trim(); if (!text) return;
     add(esc(text), 'me');
@@ -114,15 +128,17 @@
       req.phone = d; input.removeAttribute('inputmode');
       step = 'sending';
       const t = add('<span class="typing">typing…</span>');
-      ISK.submitForm('find_requests', { wants: req.want, budget: req.budget || null, needed_when: req.when || null, deliver_to: req.where || null, mobile: d }).then((result) => {
+      sendRequest({ wants: req.want, budget: req.budget || null, needed_when: req.when || null, deliver_to: req.where || null, mobile: d }).then((result) => {
         t.remove();
         if (!result.ok) {
           step = 'phone';
+          if (result.busy) { bot('You’ve sent a few requests already. Please try again in an hour.'); return; }
           bot('Sorry, I couldn’t send that. Please check your internet connection and type your mobile number again.');
           return;
         }
         const list = store.get('isk-sourcing', []); list.unshift({ ...req, at: Date.now() }); store.set('isk-sourcing', list);
         step = 'done';
+        if (result.found) bot('Good news: I’ve already found some possible matches. Our team will check them first.');
         bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices within [RESPONSE TIME]. You pay only for the one you choose.`,
           () => quick(['Prototype: show a sample reply', 'Look for something else']));
       });

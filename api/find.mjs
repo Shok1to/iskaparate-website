@@ -1,0 +1,126 @@
+// "Can't find it?" requests. Runs on the server only, so which shops are searched stays private.
+// GET  /api/find  → { enabled }
+// POST /api/find  → save the request, search for the item, keep the matches for staff.
+// The browser is only told how many matches there were: never titles, links or shop names.
+
+const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://xeubkomysonbejrnzban.supabase.co').replace(/\/+$/, '');
+
+// The only places searched: a comma-separated list of web addresses in the FIND_SITES setting.
+// It is kept out of the code so it isn't visible in the repository.
+const sites = () => String(process.env.FIND_SITES || '').split(',')
+  .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0])
+  .filter(Boolean);
+const PER_SITE = 4;
+
+const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && process.env.SERPER_API_KEY && sites().length);
+const json = (body, status = 200) =>
+  new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
+
+// Supabase REST with the secret key
+async function db(path, options = {}) {
+  const key = process.env.SUPABASE_SECRET_KEY;
+  const headers = { apikey: key, 'Content-Type': 'application/json', ...options.headers };
+  if (key.startsWith('eyJ')) headers.Authorization = 'Bearer ' + key;
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, headers });
+  const text = await res.text();
+  if (!res.ok) throw new Error(`${res.status} ${text}`);
+  return text ? JSON.parse(text) : null;
+}
+
+const clean = (s, max) => String(s || '').replace(/\s+/g, ' ').trim().slice(0, max);
+
+function onSite(link, site) {
+  try {
+    const host = new URL(link).hostname;
+    return host === site || host.endsWith('.' + site);
+  } catch (e) { return false; }
+}
+
+// A price in pesos, if the search result shows one
+export function priceOf(result) {
+  if (result.price && /₱|PHP/i.test(`${result.currency || ''}${result.price}`)) {
+    const n = Number(String(result.price).replace(/[^\d.]/g, ''));
+    if (n > 0) return n;
+  }
+  const m = `${result.title || ''} ${result.snippet || ''}`.match(/(?:₱|PHP)\s?(\d[\d,]*(?:\.\d{1,2})?)/i);
+  const n = m ? Number(m[1].replace(/,/g, '')) : 0;
+  return n > 0 ? n : null;
+}
+
+async function searchSite(item, site) {
+  const res = await fetch('https://google.serper.dev/search', {
+    method: 'POST',
+    headers: { 'X-API-KEY': process.env.SERPER_API_KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ q: `${item} site:${site}`, gl: 'ph', num: 10 })
+  });
+  if (!res.ok) throw new Error(`search ${res.status} ${await res.text()}`);
+  const data = await res.json();
+  return (data.organic || [])
+    .filter((r) => r.link && onSite(r.link, site))
+    .slice(0, PER_SITE)
+    .map((r) => ({ title: clean(r.title, 200), link: r.link, price: priceOf(r) }));
+}
+
+export async function search(wants) {
+  // Drop anything in the buyer's words that would change where we search
+  const item = clean(wants.replace(/\b\w+:\S*/g, ' ').replace(/["()|]/g, ' '), 120);
+  if (!item) return [];
+  const results = await Promise.allSettled(sites().map((site) => searchSite(item, site)));
+  results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason.message));
+  return results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
+}
+
+export async function GET() {
+  return json({ enabled: configured() });
+}
+
+export async function POST(request) {
+  if (!configured()) return json({ error: 'not_configured' }, 503);
+  let body;
+  try { body = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400); }
+
+  const wants = clean(body.wants, 300);
+  const mobile = String(body.mobile || '').replace(/\D/g, '').slice(-10);
+  if (!wants || !/^9\d{9}$/.test(mobile)) return json({ error: 'bad_request' }, 400);
+
+  let saved;
+  try {
+    // Each search costs money: 3 per mobile number and 30 in total per hour
+    const since = new Date(Date.now() - 3600000).toISOString();
+    const recent = await db(`find_requests?select=mobile&created_at=gt.${since}&limit=100`);
+    if (recent.length >= 30 || recent.filter((r) => r.mobile === mobile).length >= 3) return json({ error: 'rate_limited' }, 429);
+
+    [saved] = await db('find_requests', {
+      method: 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify({
+        wants, mobile,
+        budget: clean(body.budget, 60) || null,
+        needed_when: clean(body.needed_when, 60) || null,
+        deliver_to: clean(body.deliver_to, 120) || null
+      })
+    });
+  } catch (e) {
+    console.error('find_requests', e.message);
+    return json({ error: 'server' }, 500);
+  }
+
+  // The request is saved. If searching fails, staff can still look by hand.
+  let found = 0;
+  try {
+    const matches = await search(wants);
+    if (matches.length) {
+      await db('find_options', {
+        method: 'POST',
+        headers: { Prefer: 'return=minimal' },
+        body: JSON.stringify(matches.map((m, i) => ({
+          request_id: saved.id, label: String.fromCharCode(65 + i), description: m.title, price: m.price, source: m.link
+        })))
+      });
+      found = matches.length;
+    }
+  } catch (e) {
+    console.error('find search', e.message);
+  }
+  return json({ ok: true, found });
+}
