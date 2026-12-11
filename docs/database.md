@@ -11,6 +11,7 @@ Supabase (Postgres). First-time setup steps are in [`supabase/README.md`](../sup
 | `supabase/migrations/20261207000000_init.sql` | tables, functions, security rules |
 | `supabase/seed.sql` | sample shops and products |
 | `supabase/migrations/20261211000000_sms_orders.sql` | text-message ordering |
+| `supabase/migrations/20261212000000_vendor_onboarding.sql` | vendor onboarding; hides the old sample shops |
 
 Run them by pasting into **SQL Editor** in the Supabase dashboard. There is no automatic migration:
 pushing to GitHub does not change the database.
@@ -35,6 +36,23 @@ separately.
 **Vendor phone numbers are in `shop_private.mobile`.** The seed file doesn't add any, and a shop
 without one can't receive orders.
 
+## Approving a new vendor
+
+New shops from `/onboard` are saved with status `draft`, which the public can't see.
+
+```sql
+-- Who is waiting
+select s.id, s.name, s.area, p.owner_name, p.mobile, p.id_type
+  from public.shops s join public.shop_private p on p.shop_id = s.id
+ where s.status = 'draft' order by s.created_at desc;
+
+-- Approve one after checking their ID
+update public.shops set status = 'live', id_checked = true where id = 'the-shop-id';
+```
+
+Approved shops can be ordered from in the database, but they **don't appear on the website yet**:
+the site's catalogue is still the list in `assets/js/site.js`.
+
 ## Statuses
 
 - `orders.status`: `waiting_for_sellers` → `ready_to_pay` → `paid` → `completed`, or `cancelled`
@@ -57,6 +75,7 @@ Row-level security is on for every table.
 
 | Function | Called by | Purpose |
 |---|---|---|
+| `onboard_vendor` | `/onboard` page (anyone) | save a new vendor's shop as a draft |
 | `create_sms_order` | server | save a buyer's request, priced from the database |
 | `sms_vendor_reply` | server | record a vendor's A, L or N |
 | `sms_sent` | server | log an outgoing text; cancel if the vendor text failed |

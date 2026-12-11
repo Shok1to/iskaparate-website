@@ -27,6 +27,7 @@ _Last updated: 11 December 2026._
 | Gap | Detail |
 |---|---|
 | "Later" has no follow-up | When a vendor replies L, the buyer is told someone will contact them, but nothing in the system records a new date. The order stays in `waiting_for_sellers` until staff change it. |
+| New vendors aren't shown on the site | `/onboard` saves them to the database, but the website only lists the products in `site.js`. |
 | Two copies of the catalogue | `site.js` and the database must be kept in step by hand. |
 | `/dashboard` is public | It shows only sample and browser data. Add a sign-in before connecting it to real data. |
 | Spam protection on forms | The Academy form has a hidden trap field that browser autofill could fill, which would silently drop a real sign-up. |

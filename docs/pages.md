@@ -15,6 +15,7 @@ Each page is one HTML file with its own script at the bottom. Link to pages with
 | `/find` | `find.html` | "Can't find it?" chat | `find_requests` |
 | `/academy` | `academy.html` | Iskaparate Academy and sign-up | `academy_signups` |
 | `/sell` | `sell.html` | Vendor application | `vendor_applications` |
+| `/onboard` | `onboard.html` | New vendor sets up a shop and products | `shops`, `shop_private`, `products` |
 | `/seller-request` | `seller-request.html` | Mock-up of the vendor's view of a request | |
 | `/dashboard` | `dashboard.html` | Staff console, prototype data in the browser only | |
 | `/info` | `info.html` | Help, delivery, partners, privacy, terms | |

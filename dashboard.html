@@ -62,9 +62,6 @@
       <div class="row between baseline" style="--g:6px 16px"><h2 class="h3">Deliveries this week</h2><span class="small muted">By the vendor or a booked courier</span></div>
       <div class="tbl-wrap"><table class="tbl"><thead><tr><th>Order</th><th>Delivered by</th><th>When</th><th>Status</th></tr></thead><tbody>
         <tr><td><strong>#4821</strong> · Mika D.<br><span class="muted">Ube halaya × 2 → Project 4, QC</span></td><td>Aling Rosa</td><td>Sat 14 Dec, afternoon</td><td><span class="st st-wait">Being prepared</span></td></tr>
-        <tr><td><strong>#4821</strong> · Mika D.<br><span class="muted">Banig placemats → Project 4, QC</span></td><td>Courier from Iloilo</td><td>Thu 12 to Fri 13 Dec</td><td><span class="st st-info">With courier</span></td></tr>
-        <tr><td><strong>#4817</strong> · Lea M.<br><span class="muted">Pastillas × 3 → Malolos</span></td><td>Lola Cora’s family</td><td>Today, 3 pm</td><td><span class="st st-info">Out for delivery</span></td></tr>
-        <tr><td><strong>#4809</strong> · Rico T.<br><span class="muted">Dried mangoes × 24 → Makati</span></td><td>Courier from Cebu</td><td>Delivered Mon</td><td><span class="st st-ok">Return window</span></td></tr>
       </tbody></table></div>
     </section>
 
@@ -100,8 +97,7 @@
   /* Waiting for vendors */
   const reqs = [
     { key: 'r1', id: '4836', buyer: 'Jun R.', items: 'Chicken adobo party tray × 1', vendor: 'Aling Rosa', total: '₱1,450', texted: '10:40 am', left: '1 h 42 min' },
-    { key: 'r2', id: '4839', buyer: 'Ana P.', items: 'Ube halaya, 1 kg × 3', vendor: 'Aling Rosa', total: '₱1,560', texted: '10:56 am', left: '1 h 58 min' },
-    { key: 'r3', id: '4840', buyer: 'Ben C.', items: 'Pastillas, box of 30 × 5', vendor: 'Lola Cora', total: '₱1,500', texted: '9:15 am', left: '12 min' }
+    { key: 'r2', id: '4839', buyer: 'Ana P.', items: 'Ube halaya, 1 kg × 3', vendor: 'Aling Rosa', total: '₱1,560', texted: '10:56 am', left: '1 h 58 min' }
   ];
   const rs = store.get('isk-ops-confirm', {});
   const label = { open: ['st-wait', 'No answer yet'], yes: ['st-ok', 'Confirmed · buyer asked to pay'], no: ['st-no', 'Can’t do · buyer not charged'] };

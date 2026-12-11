@@ -21,10 +21,9 @@
 (function () {
   const { fmt, esc, store, toast } = ISK;
   const sample = {
-    id: '4821', total: 1490, method: 'GCash', day: 'Mon 9 Dec', time: '10:02 am',
+    id: '4821', total: 660, method: 'GCash', day: 'Mon 9 Dec', time: '10:02 am',
     groups: [
-      { shopId: 'rosa', name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', how: 'seller', date: 'Sat 14 Dec, afternoon', subtotal: 560, shipping: 100, lines: [{ name: 'Ube halaya, 500 g', qty: 2, total: 560 }] },
-      { shopId: 'habi', name: 'Habi Iloilo Weaves', area: 'Iloilo City', how: 'courier', subtotal: 650, shipping: 180, lines: [{ name: 'Banig placemats, set of 4', qty: 1, total: 650 }] }
+      { shopId: 'rosa', name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', how: 'seller', date: 'Sat 14 Dec, afternoon', subtotal: 560, shipping: 100, lines: [{ name: 'Ube halaya, 500 g', qty: 2, total: 560 }] }
     ]
   };
   const order = store.get('isk-last-order', null) || sample;

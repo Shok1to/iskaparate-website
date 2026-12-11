@@ -17,6 +17,7 @@ Plain HTML, CSS and JavaScript: no build step and no dependencies.
 | Iskaparate Academy and sign-up form | `academy.html` |
 | Vendor application (no vendor log-in; Iskaparate runs the shop) | `sell.html` |
 | What a vendor sees from the order text | `seller-request.html` |
+| New vendor onboarding (saved to Supabase for review) | `onboard.html` |
 | Iskaparate staff operations console | `dashboard.html` |
 | Help, delivery, resellers, policies | `info.html` |
 

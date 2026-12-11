@@ -4,12 +4,13 @@
 
 Shows the whole ordering process without sending any texts.
 
-1. Open https://iskaparate-website.vercel.app/product?id=banig and click **Add to cart**.
-2. In the cart, remove the sample ube halaya so only one seller is shown.
-3. Click **Send request to sellers**.
-4. On checkout, click **See the text messages**.
-5. Tap **A**, **L** or **N** on the vendor's phone. The reply appears on the customer's phone.
-6. Click **Back to the order**. After **A**, you can continue to the simulated payment.
+The demo vendor is Kusina ni Aling Rosa.
+
+1. Open https://iskaparate-website.vercel.app/product?id=ube and click **Add to cart**.
+2. In the cart, click **Send request to sellers**.
+3. On checkout, click **See the text messages**.
+4. Tap **A**, **L** or **N** on the vendor's phone. The reply appears on the customer's phone.
+5. Click **Back to the order**. After **A**, you can continue to the simulated payment.
 
 `/demo` on its own shows a sample ube halaya order.
 

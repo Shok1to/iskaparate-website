@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Set up your shop — Iskaparate.ph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<style>
+  .onboard { max-width: 760px; }
+  .onboard fieldset { border: 0; margin: 0; padding: 24px; }
+  .onboard legend { float: left; width: 100%; padding: 0; margin-bottom: 4px; font-size: 20px; font-weight: 700; }
+  .onboard legend + * { clear: both; }
+  .item { border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+</style>
+</head>
+<body data-page="sell">
+<div id="site-header"></div>
+<main class="container stack onboard" style="padding-top:32px;padding-bottom:72px;--g:20px">
+  <div class="stack" style="--g:10px" id="intro">
+    <p class="eyebrow">For new vendors</p>
+    <h1 class="h1">Set up your shop</h1>
+    <p class="lead">Tell us about you, your shop and what you sell. Our team checks your details, then your shop goes live.</p>
+  </div>
+
+  <form class="stack" style="--g:16px" id="onboard" novalidate>
+    <fieldset class="card stack" style="--g:14px">
+      <legend>About you</legend>
+      <div class="grid" style="--min:240px;--g:14px">
+        <div class="field"><label for="owner_name">Your name</label><input id="owner_name" class="input" autocomplete="name" maxlength="80" required></div>
+        <div class="field"><label for="mobile">Mobile number (we text your orders here)</label><input id="mobile" class="input" type="tel" autocomplete="tel" placeholder="0917 123 4567" required></div>
+        <div class="field">
+          <label for="id_type">Which ID can you show?</label>
+          <select id="id_type" class="input">
+            <option>PhilSys national ID (PhilID or ePhilID)</option>
+            <option>Senior citizen ID</option>
+            <option>PWD ID</option>
+            <option>Driver’s licence</option>
+            <option>UMID / SSS / GSIS ID</option>
+            <option>Postal ID</option>
+            <option>Voter’s ID or certification</option>
+            <option>Passport</option>
+            <option>Barangay certification with photo</option>
+          </select>
+        </div>
+        <div class="field"><label for="partner_code">Cooperative or foundation code (if you have one)</label><input id="partner_code" class="input" placeholder="e.g. COOP-1234" maxlength="30"></div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card stack" style="--g:14px">
+      <legend>Your shop</legend>
+      <div class="grid" style="--min:240px;--g:14px">
+        <div class="field"><label for="shop_name">Shop name</label><input id="shop_name" class="input" maxlength="80" required></div>
+        <div class="field"><label for="area">City or town</label><input id="area" class="input" maxlength="80" required></div>
+        <div class="field">
+          <label for="delivery_mode">How do buyers get their orders?</label>
+          <select id="delivery_mode" class="input">
+            <option value="seller">I deliver myself</option>
+            <option value="courier">A courier picks it up</option>
+          </select>
+        </div>
+        <div class="field"><label for="delivery_fee">Delivery fee in pesos</label><input id="delivery_fee" class="input" type="number" min="0" max="99999" inputmode="numeric" value="100" required></div>
+      </div>
+      <div class="field"><label for="delivery_note">Where do you deliver? (optional)</label><input id="delivery_note" class="input" maxlength="200"></div>
+      <div class="field"><label for="story">Your story (optional)</label><textarea id="story" class="input" rows="3" maxlength="600"></textarea></div>
+    </fieldset>
+
+    <fieldset class="card stack" style="--g:14px">
+      <legend>What you sell</legend>
+      <div class="stack" style="--g:12px" id="items"></div>
+      <button type="button" class="btn btn-outline" id="add-item" style="align-self:flex-start">Add another product</button>
+    </fieldset>
+
+    <fieldset class="card stack" style="--g:14px">
+      <legend>Getting paid</legend>
+      <div class="grid" style="--min:240px;--g:14px">
+        <div class="field">
+          <label for="payout_method">Pay me through</label>
+          <select id="payout_method" class="input">
+            <option value="gcash">GCash</option>
+            <option value="maya">Maya</option>
+          </select>
+        </div>
+        <div class="field"><label for="payout_number">GCash or Maya number</label><input id="payout_number" class="input" type="tel" placeholder="0917 123 4567" required></div>
+      </div>
+      <label class="check"><input type="checkbox" id="agreed"><span>I agree to the <a href="info#terms" target="_blank">Terms</a> and <a href="info#privacy" target="_blank">Privacy Notice</a>.</span></label>
+    </fieldset>
+
+    <p class="error" id="err" role="alert" hidden></p>
+    <button type="submit" class="btn btn-primary btn-lg" id="send">Send my shop for review</button>
+  </form>
+
+  <section class="card stack" style="--g:14px;padding:32px;align-items:flex-start" id="done" hidden>
+    <h2 class="h2">Thank you! We got your shop details.</h2>
+    <p class="muted">Our team will call you to check your ID and take photos. Your shop appears to buyers after that.</p>
+    <a href="/" class="btn btn-primary">Back to the home page</a>
+  </section>
+</main>
+<div id="site-footer"></div>
+
+<template id="item-template">
+  <div class="item stack" style="--g:12px">
+    <div class="grid" style="--min:200px;--g:12px">
+      <label class="field"><span>Product name</span><input class="input" data-f="name" maxlength="100"></label>
+      <label class="field"><span>Price in pesos</span><input class="input" data-f="price" type="number" min="1" max="999999" inputmode="numeric"></label>
+      <label class="field"><span>Category</span>
+        <select class="input" data-f="category_id">
+          <option value="food">Food and pasalubong</option>
+          <option value="home">Home and household</option>
+          <option value="crafts">Crafts and weaves</option>
+          <option value="services">Services</option>
+        </select>
+      </label>
+      <label class="field"><span>How is it made?</span>
+        <select class="input" data-f="kind">
+          <option value="made_to_order">Made to order</option>
+          <option value="in_stock">Ready in stock</option>
+          <option value="service">A service</option>
+        </select>
+      </label>
+    </div>
+    <label class="field"><span>Short description (optional)</span><input class="input" data-f="description" maxlength="400"></label>
+    <button type="button" class="btn btn-quiet" data-remove style="align-self:flex-start">Remove this product</button>
+  </div>
+</template>
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/site.js"></script>
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const items = $('items');
+  const messages = {
+    missing_details: 'Please fill in every box that isn’t marked optional, and tick the agreement.',
+    bad_mobile: 'Please enter mobile numbers like 0917 123 4567.',
+    bad_product: 'Each product needs a name and a price.',
+    already_registered: 'This mobile number already has a shop. Our team can help you change it.',
+    rate_limited: 'We’re getting a lot of sign-ups right now. Please try again in an hour.',
+    failed: 'We couldn’t send your details. Please try again.'
+  };
+
+  function refresh() {
+    const rows = items.children;
+    [...rows].forEach((r) => { r.querySelector('[data-remove]').hidden = rows.length === 1; });
+    $('add-item').hidden = rows.length >= 10;
+  }
+  function addItem() { items.appendChild($('item-template').content.cloneNode(true)); refresh(); }
+  $('add-item').addEventListener('click', addItem);
+  items.addEventListener('click', (e) => { const b = e.target.closest('[data-remove]'); if (b) { b.closest('.item').remove(); refresh(); } });
+  addItem();
+
+  const isMobile = (v) => /^9\d{9}$/.test(v.replace(/\D/g, '').replace(/^63/, '').replace(/^0/, ''));
+
+  $('onboard').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const err = $('err');
+    const fail = (code) => { err.textContent = messages[code] || messages.failed; err.hidden = false; };
+    err.hidden = true;
+    const data = {};
+    ['owner_name', 'mobile', 'id_type', 'partner_code', 'shop_name', 'area', 'delivery_mode', 'delivery_fee', 'delivery_note', 'story', 'payout_method', 'payout_number']
+      .forEach((k) => { data[k] = $(k).value.trim(); });
+    data.agreed = $('agreed').checked;
+    data.products = [...items.children].map((row) => {
+      const p = {};
+      row.querySelectorAll('[data-f]').forEach((f) => { p[f.dataset.f] = f.value.trim(); });
+      return p;
+    });
+    if (!data.owner_name || !data.shop_name || !data.area || data.delivery_fee === '' || !data.agreed) return fail('missing_details');
+    if (!isMobile(data.mobile) || !isMobile(data.payout_number)) return fail('bad_mobile');
+    if (data.products.some((p) => !p.name || !(Number(p.price) > 0))) return fail('bad_product');
+
+    const cfg = window.ISK_SUPABASE || {};
+    if (!cfg.url || !cfg.anonKey) return fail('failed');
+    $('send').disabled = true;
+    try {
+      const headers = { apikey: cfg.anonKey, 'Content-Type': 'application/json' };
+      if (/^eyJ/.test(cfg.anonKey)) headers.Authorization = 'Bearer ' + cfg.anonKey;
+      const res = await fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/rpc/onboard_vendor', { method: 'POST', headers, body: JSON.stringify({ p: data }) });
+      if (!res.ok) {
+        const body = await res.json().catch(() => ({}));
+        console.error('onboard_vendor', res.status, body);
+        return fail(body.message);
+      }
+      $('onboard').hidden = true; $('intro').hidden = true; $('done').hidden = false;
+      window.scrollTo(0, 0);
+    } catch (x) {
+      console.error('onboard_vendor', x);
+      fail('failed');
+    } finally {
+      $('send').disabled = false;
+    }
+  });
+})();
+</script>
+</body>
+</html>

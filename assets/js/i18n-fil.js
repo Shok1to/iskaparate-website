@@ -851,6 +851,51 @@
     ['Checking your order…', 'Tinitingnan ang order mo…']
   ]);
   add([['See the text messages', 'Tingnan ang mga text']]);
+  add([
+    ['Search ube halaya, leche flan, adobo…', 'Maghanap ng ube halaya, leche flan, adobo…'],
+    ['Leche flan', 'Leche flan'],
+    ['Pancit', 'Pancit'],
+    ['1 to 11 jars', '1 hanggang 11 garapon'],
+    ['12+ jars', '12+ garapon'],
+    ['Minimum wholesale order: 12 jars.', 'Pinakamababang pakyawang order: 12 garapon.'],
+    ['Set up your shop', 'I-set up ang tindahan mo'],
+    ['Set up your shop — Iskaparate.ph', 'I-set up ang tindahan mo — Iskaparate.ph'],
+    ['Set up your shop online', 'I-set up ang tindahan mo online'],
+    ['For new vendors', 'Para sa bagong vendor'],
+    ['Tell us about you, your shop and what you sell. Our team checks your details, then your shop goes live.', 'Ikuwento mo ang sarili mo, ang tindahan mo at ang ibinebenta mo. Susuriin ng team namin ang detalye, saka magiging live ang tindahan mo.'],
+    ['About you', 'Tungkol sa iyo'],
+    ['Your shop', 'Ang tindahan mo'],
+    ['Shop name', 'Pangalan ng tindahan'],
+    ['How do buyers get their orders?', 'Paano makukuha ng mamimili ang order?'],
+    ['I deliver myself', 'Ako ang magde-deliver'],
+    ['A courier picks it up', 'Courier ang kukuha'],
+    ['Delivery fee in pesos', 'Bayad sa delivery (piso)'],
+    ['Where do you deliver? (optional)', 'Saan ka nagde-deliver? (opsyonal)'],
+    ['Your story (optional)', 'Ang kuwento mo (opsyonal)'],
+    ['What you sell', 'Ang ibinebenta mo'],
+    ['Add another product', 'Magdagdag ng produkto'],
+    ['Getting paid', 'Pagtanggap ng bayad'],
+    ['Pay me through', 'Bayaran ako sa'],
+    ['GCash or Maya number', 'Numero ng GCash o Maya'],
+    ['Send my shop for review', 'Ipasuri ang tindahan ko'],
+    ['Thank you! We got your shop details.', 'Salamat! Natanggap namin ang detalye ng tindahan mo.'],
+    ['Our team will call you to check your ID and take photos. Your shop appears to buyers after that.', 'Tatawagan ka ng team namin para tingnan ang ID mo at kumuha ng litrato. Pagkatapos nito makikita ng mamimili ang tindahan mo.'],
+    ['Back to the home page', 'Bumalik sa home page'],
+    ['Product name', 'Pangalan ng produkto'],
+    ['Price in pesos', 'Presyo (piso)'],
+    ['Category', 'Kategorya'],
+    ['How is it made?', 'Paano ito ginagawa?'],
+    ['Ready in stock', 'May stock na'],
+    ['A service', 'Serbisyo'],
+    ['Short description (optional)', 'Maikling paglalarawan (opsyonal)'],
+    ['Remove this product', 'Alisin ang produktong ito'],
+    ['Please fill in every box that isn’t marked optional, and tick the agreement.', 'Pakisagutan ang lahat ng kahon na hindi opsyonal, at i-tsek ang pagsang-ayon.'],
+    ['Please enter mobile numbers like 0917 123 4567.', 'Pakilagay ang mobile number gaya ng 0917 123 4567.'],
+    ['Each product needs a name and a price.', 'Bawat produkto ay kailangan ng pangalan at presyo.'],
+    ['This mobile number already has a shop. Our team can help you change it.', 'May tindahan na ang numerong ito. Matutulungan ka ng team namin na baguhin ito.'],
+    ['We’re getting a lot of sign-ups right now. Please try again in an hour.', 'Marami ang nagsa-sign up ngayon. Subukan ulit pagkalipas ng isang oras.'],
+    ['We couldn’t send your details. Please try again.', 'Hindi namin naipadala ang detalye mo. Pakisubukan ulit.']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

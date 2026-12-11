@@ -29,21 +29,16 @@
     <div class="shelf" aria-hidden="true">
       <div class="shelf-row">
         <div class="ph" style="height:92px"><img src="assets/img/ube.jpg" alt=""><span>Ube halaya</span></div>
-        <div class="ph" style="height:118px"><img src="assets/img/pastillas.jpg" alt=""><span>Pastillas</span></div>
-        <div class="ph" style="height:104px"><img src="assets/img/calamansi.jpg" alt=""><span>Calamansi</span></div>
+        <div class="ph" style="height:118px"><img src="assets/img/flan.jpg" alt=""><span>Leche flan</span></div>
+        <a href="onboard" class="shelf-empty" tabindex="-1">Your products here</a>
       </div>
       <div class="shelf-board"></div>
       <div class="shelf-row" style="border-radius:0">
-        <div class="ph" style="height:110px"><img src="assets/img/banig.jpg" alt=""><span>Banig</span></div>
-        <div class="ph" style="height:90px"><img src="assets/img/tote.jpg" alt=""><span>Abaca tote</span></div>
-        <div class="ph" style="height:120px"><img src="assets/img/mango.jpg" alt=""><span>Dried mangoes</span></div>
+        <div class="ph" style="height:110px"><img src="assets/img/adobo.jpg" alt=""><span>Party tray</span></div>
+        <div class="ph" style="height:90px"><img src="assets/img/pancit.jpg" alt=""><span>Pancit</span></div>
+        <a href="onboard" class="shelf-empty" tabindex="-1">Your products here</a>
       </div>
       <div class="shelf-board"></div>
-      <div class="shelf-row">
-        <div class="ph" style="height:100px"><img src="assets/img/adobo.jpg" alt=""><span>Party tray</span></div>
-        <div class="ph" style="height:84px"><img src="assets/img/piaya.jpg" alt=""><span>Piaya</span></div>
-        <a href="sell" class="shelf-empty" tabindex="-1">Your products here</a>
-      </div>
     </div>
     <figcaption class="small" style="line-height:1.5;color:var(--text-3)">Iskaparate: the old word for an estante, the shelf where a shop shows its best.</figcaption>
   </figure>
@@ -82,14 +77,6 @@
   <div class="grid" style="--g:20px" id="product-grid"></div>
 </section>
 
-<section class="container sec stack" style="--g:24px">
-  <div class="stack" style="--g:8px">
-    <h2 class="h2">Curated bundles</h2>
-    <p class="muted">Put together by Iskaparate from several shops, paid in one checkout.</p>
-  </div>
-  <div class="grid" style="--min:420px;--g:20px" id="bundle-grid"></div>
-</section>
-
 <section class="container" style="padding-bottom:72px">
   <div class="card grid" style="--min:420px;--g:40px;align-items:center;border-radius:24px;padding:28px">
     <div class="ph" style="min-height:340px;border-radius:16px;padding:14px"><img src="assets/img/seller.jpg" alt="A home cook at work in her kitchen" loading="lazy"></div>
@@ -115,13 +102,12 @@
       <a href="info#resellers" class="btn btn-gold" style="align-self:flex-start">Apply as a reseller</a>
     </div>
     <div class="stack" style="background:#fff;color:var(--navy);border-radius:18px;padding:22px;--g:14px">
-      <div class="row between baseline"><span class="bold" style="font-size:17px">Dried mangoes, 250 g</span><span class="small" style="color:var(--text-3)">Cebu Tamis Co-op</span></div>
-      <div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px">
-        <div class="tier"><span class="xs" style="color:var(--text-3)">1 to 23 packs</span><b>₱190</b></div>
-        <div class="tier"><span class="xs" style="color:var(--text-3)">24+ packs</span><b>₱165</b></div>
-        <div class="tier best"><span class="xs" style="color:var(--text-3)">96+ packs</span><b>₱150</b></div>
+      <div class="row between baseline"><span class="bold" style="font-size:17px">Ube halaya, 500 g jar</span><span class="small" style="color:var(--text-3)">Kusina ni Aling Rosa</span></div>
+      <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+        <div class="tier"><span class="xs" style="color:var(--text-3)">1 to 11 jars</span><b>₱280</b></div>
+        <div class="tier best"><span class="xs" style="color:var(--text-3)">12+ jars</span><b>₱250</b></div>
       </div>
-      <p class="small" style="color:var(--text-3)">Minimum wholesale order: 24 packs. Free shipping set by the seller above ₱5,000.</p>
+      <p class="small" style="color:var(--text-3)">Minimum wholesale order: 12 jars.</p>
     </div>
   </div>
 </section>
@@ -201,16 +187,6 @@
   }
   grid.innerHTML = list.map((p) => productCard(p)).join('');
 
-  document.getElementById('bundle-grid').innerHTML = products.filter((p) => p.bundle).map((b) => `
-    <a href="product?id=${b.id}" class="pcard grid" style="--min:180px;--g:18px;border-radius:18px;padding:16px">
-      <div class="ph" style="min-height:170px;border-radius:12px"><img src="${b.img}" alt="${esc(b.name)}" loading="lazy"></div>
-      <div class="stack" style="--g:8px;justify-content:center">
-        <span class="xs bold" style="color:var(--brown)">${esc(b.from)}</span>
-        <span class="display" style="font-weight:700;font-size:22px;line-height:1.15">${esc(b.name)}</span>
-        <span style="font-size:15px;line-height:1.45;color:var(--text-3)">${esc(b.items)}</span>
-        <span class="bold" style="font-size:18px">${fmt(b.price)}</span>
-      </div>
-    </a>`).join('');
 })();
 </script>
 </body>

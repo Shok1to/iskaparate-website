@@ -8,14 +8,7 @@
   /* ---------- Catalogue (sample data from the prototype) ---------- */
   // deliver: 'seller' = the vendor delivers herself in her area; 'courier' = booked courier
   const shops = {
-    rosa: { name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', deliver: 'seller', deliverNote: 'Aling Rosa delivers herself within Quezon City and nearby cities', fee: 100, url: 'shop' },
-    habi: { name: 'Habi Iloilo Weaves', area: 'Iloilo City', deliver: 'courier', fee: 180 },
-    nena: { name: 'Tita Nena’s Pantry', area: 'Batangas', deliver: 'courier', fee: 180 },
-    cora: { name: 'Matamis ni Lola Cora', short: 'Lola Cora', area: 'Bulacan', deliver: 'seller', deliverNote: 'Lola Cora’s family delivers within Bulacan and North Metro Manila', fee: 120 },
-    bicol: { name: 'Bicol Hibla Makers', area: 'Albay', deliver: 'courier', fee: 180 },
-    malinis: { name: 'Malinis Aircon Services', area: 'Metro Manila', deliver: 'seller', deliverNote: 'The technician comes to your home in Metro Manila', fee: 0 },
-    cebu: { name: 'Cebu Tamis Co-op', area: 'Cebu City', deliver: 'courier', fee: 180 },
-    isk: { name: 'Iskaparate bundles', area: 'Packed by Iskaparate', deliver: 'courier', fee: 180 }
+    rosa: { name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', deliver: 'seller', deliverNote: 'Aling Rosa delivers herself within Quezon City and nearby cities', fee: 100, url: 'shop' }
   };
 
   const products = [
@@ -24,33 +17,14 @@
       desc: 'Purple yam slow-cooked with milk and butter, stirred by hand for two hours. Sold in glass jars.',
       ingredients: 'Ube, condensed milk, evaporated milk, butter, sugar.', allergens: 'Contains milk.',
       resale: 'Approved resellers pay <strong>₱250 a jar</strong> for 12 or more.' },
-    { id: 'banig', img: 'assets/img/banig.jpg', name: 'Banig placemats, set of 4', shop: 'habi', cat: 'crafts', type: 'stock', price: 650, tag: 'Ships nationwide', lead: 'ships from Iloilo City',
-      desc: 'Hand-woven tikog grass placemats in natural and indigo stripes. Wipe clean with a damp cloth.' },
-    { id: 'calamansi', img: 'assets/img/calamansi.jpg', name: 'Calamansi concentrate, 1 L', shop: 'nena', cat: 'food', type: 'stock', price: 220, tag: 'Ships nationwide', lead: 'ships from Batangas',
-      desc: 'Pure calamansi juice concentrate, lightly sweetened. Mix 1 part to 4 parts water.', ingredients: 'Calamansi juice, cane sugar.', allergens: 'No common allergens.' },
-    { id: 'pastillas', img: 'assets/img/pastillas.jpg', name: 'Pastillas de leche, box of 30', shop: 'cora', cat: 'food', type: 'mto', price: 300, tag: 'Made to order · 3 days', lead: 'ready in 3 days',
-      desc: 'Soft carabao-milk pastillas wrapped in cut paper, made the way Lola Cora learned in Bulacan.', ingredients: 'Carabao milk, sugar, calamansi zest.', allergens: 'Contains milk.' },
     { id: 'adobo', img: 'assets/img/adobo.jpg', name: 'Chicken adobo party tray', shop: 'rosa', cat: 'food', type: 'mto', price: 1450, tag: 'Delivered by the seller', lead: 'serves 10 to 12 · 2 days notice', shopTag: 'Party tray', kind: 'tray',
       desc: 'Classic soy-and-vinegar chicken adobo with garlic rice on the side. Serves 10 to 12.', ingredients: 'Chicken, soy sauce, cane vinegar, garlic, bay leaf, pepper, rice.', allergens: 'Contains soy and wheat.' },
-    { id: 'tote', img: 'assets/img/tote.jpg', name: 'Abaca tote bag', shop: 'bicol', cat: 'crafts', type: 'stock', price: 780, tag: 'Ships nationwide', lead: 'ships from Albay',
-      desc: 'Sturdy tote woven from Bicol abaca fibre with cotton handles. Fits a laptop up to 14 inches.' },
-    { id: 'aircon', img: 'assets/img/aircon.jpg', name: 'Aircon cleaning, split type', shop: 'malinis', cat: 'services', type: 'service', price: 900, priceText: 'From ₱900', tag: 'Metro Manila service', lead: 'booked by date and area',
-      desc: 'Full cleaning of one split-type unit: filters, coils, blower and drain line. About 1.5 hours per unit.' },
-    { id: 'mangoes', img: 'assets/img/mango.jpg', name: 'Dried mangoes, 250 g', shop: 'cebu', cat: 'food', type: 'stock', price: 190, tag: 'Wholesale available', lead: 'ships from Cebu City',
-      desc: 'Sweet Cebu Carabao mangoes, sliced and sun-dried by the co-op’s members.', ingredients: 'Mango, sugar.', allergens: 'No common allergens.',
-      resale: 'Approved resellers pay <strong>₱165 a pack</strong> for 24 or more, ₱150 for 96 or more.' },
-    { id: 'flan', img: 'assets/img/flan.jpg', name: 'Leche flan, 2 llaneras', shop: 'rosa', cat: 'food', type: 'mto', price: 360, tag: 'Made to order', lead: 'ready in 1 day', kind: 'mto', hideHome: true,
+    { id: 'flan', img: 'assets/img/flan.jpg', name: 'Leche flan, 2 llaneras', shop: 'rosa', cat: 'food', type: 'mto', price: 360, tag: 'Made to order', lead: 'ready in 1 day', kind: 'mto',
       desc: 'Silky egg-yolk custard with dark caramel, steamed in two llaneras.', ingredients: 'Egg yolks, condensed milk, evaporated milk, sugar.', allergens: 'Contains egg and milk.' },
-    { id: 'pancit', img: 'assets/img/pancit.jpg', name: 'Pancit bihon party tray', shop: 'rosa', cat: 'food', type: 'mto', price: 1100, tag: 'Party tray', lead: 'serves 10 to 12 · 2 days notice', kind: 'tray', hideHome: true,
+    { id: 'pancit', img: 'assets/img/pancit.jpg', name: 'Pancit bihon party tray', shop: 'rosa', cat: 'food', type: 'mto', price: 1100, tag: 'Party tray', lead: 'serves 10 to 12 · 2 days notice', kind: 'tray',
       desc: 'Rice noodles with chicken, pork, cabbage and carrots. Serves 10 to 12.', ingredients: 'Rice noodles, chicken, pork, vegetables, soy sauce.', allergens: 'Contains soy and wheat.' },
     { id: 'ube-case', img: 'assets/img/ube-case.jpg', name: 'Ube halaya, case of 12 jars', shop: 'rosa', cat: 'wholesale', type: 'mto', price: 3000, tag: 'Wholesale', lead: 'for approved resellers', kind: 'wholesale', hideHome: true,
-      desc: 'Twelve 500 g jars of ube halaya for approved resellers.', ingredients: 'Ube, condensed milk, evaporated milk, butter, sugar.', allergens: 'Contains milk.' },
-    { id: 'visayas-box', img: 'assets/img/visayas-box.jpg', name: 'Visayas pasalubong box', shop: 'isk', cat: 'bundle', type: 'stock', price: 1150, tag: 'Bundle', lead: 'from 3 shops', bundle: true, hideHome: true,
-      from: 'From 3 shops', items: 'Dried mangoes, banig coasters and piaya, packed together.',
-      desc: 'Dried mangoes, banig coasters and piaya, packed together. Each seller is paid their share.' },
-    { id: 'merienda', img: 'assets/img/merienda.jpg', name: 'Merienda for the office', shop: 'isk', cat: 'bundle', type: 'stock', price: 980, tag: 'Bundle', lead: 'from 3 shops', bundle: true, hideHome: true,
-      from: 'From 3 shops', items: 'Pastillas, ube halaya and calamansi concentrate for 15 people.',
-      desc: 'Pastillas, ube halaya and calamansi concentrate for 15 people. Each seller is paid their share.' }
+      desc: 'Twelve 500 g jars of ube halaya for approved resellers.', ingredients: 'Ube, condensed milk, evaporated milk, butter, sugar.', allergens: 'Contains milk.' }
   ];
   // Shop-page notes and kinds for Aling Rosa's items
   const ube1kg = { id: 'ube', size: '1000', name: 'Ube halaya, 1 kg tub', note: 'Ready in 2 days', price: 520, tag: 'Made to order', kind: 'mto' };
@@ -59,14 +33,18 @@
 
   /* ---------- Cart (localStorage) ---------- */
   const CART_KEY = 'isk-cart-v2';
-  const DEFAULT_CART = { items: [{ id: 'ube', size: '500', qty: 2 }, { id: 'banig', qty: 1 }], shops: {} };
+  const DEFAULT_CART = { items: [{ id: 'ube', size: '500', qty: 2 }], shops: {} };
   const store = {
     get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* private mode */ } }
   };
 
   const cart = {
-    read() { return store.get(CART_KEY, JSON.parse(JSON.stringify(DEFAULT_CART))); },
+    read() {
+      const c = store.get(CART_KEY, JSON.parse(JSON.stringify(DEFAULT_CART)));
+      c.items = (c.items || []).filter((i) => byId(i.id)); // items no longer sold
+      return c;
+    },
     write(c) { store.set(CART_KEY, c); updateCartCount(); },
     lineKey(i) { return i.id + (i.size ? ':' + i.size : ''); },
     lines() {
@@ -231,7 +209,7 @@
   <form class="search" role="search" action="/#featured" method="get">
     <label for="site-search" class="sr-only">Search Iskaparate</label>
     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#565B73" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
-    <input id="site-search" name="q" type="search" placeholder="Search ube halaya, banig, aircon cleaning…">
+    <input id="site-search" name="q" type="search" placeholder="Search ube halaya, leche flan, adobo…">
     <button type="submit">Search</button>
   </form>
   <nav class="mainnav" id="mainnav" aria-label="Main">
@@ -264,6 +242,7 @@
     </nav>
     <nav aria-label="Sell"><span>Sell and partner</span>
       <a href="sell">Become a vendor</a>
+      <a href="onboard">Set up your shop</a>
       <a href="academy">Iskaparate Academy</a>
       <a href="info#how-shops-run">How we run vendors’ shops</a>
       <a href="info#partners">Partner organisations</a>
