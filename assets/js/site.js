@@ -253,6 +253,7 @@
       <a href="info#shipping">Delivery and returns</a>
       <a href="info#privacy">Privacy notice</a>
       <a href="info#terms">Terms</a>
+      <a href="https://www.youtube.com/@iskaparate3132" target="_blank" rel="noopener">Iskaparate on YouTube</a>
     </nav>
   </div>
   <div class="footer-base"><span>Iskaparate is a marketplace: every item is sold by an independent seller.</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.ph</span></div>
