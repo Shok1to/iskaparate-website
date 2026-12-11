@@ -5,11 +5,11 @@
 
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://xeubkomysonbejrnzban.supabase.co').replace(/\/+$/, '');
 
-// The only places searched: a comma-separated list of web addresses in the FIND_SITES setting.
+// The only places searched: the web addresses in the FIND_SITES setting, separated by commas or spaces.
 // It is kept out of the code so it isn't visible in the repository.
-const sites = () => String(process.env.FIND_SITES || '').split(',')
-  .map((s) => s.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0])
-  .filter(Boolean);
+const sites = () => String(process.env.FIND_SITES || '').toLowerCase().split(/[\s,;'"`]+/)
+  .map((s) => s.replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0])
+  .filter((s) => s.includes('.'));
 const PER_SITE = 4;
 
 const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && process.env.SERPAPI_KEY && sites().length);
@@ -54,8 +54,11 @@ async function searchSite(item, site) {
   const res = await fetch(`https://serpapi.com/search.json?${query}`);
   if (!res.ok) throw new Error(`search ${res.status} ${await res.text()}`);
   const data = await res.json();
-  return (data.organic_results || [])
-    .filter((r) => r.link && onSite(r.link, site))
+  const all = data.organic_results || [];
+  const matching = all.filter((r) => r.link && onSite(r.link, site));
+  // Shown in Vercel's logs, to explain an empty search
+  console.log(`search: ${all.length} results, ${matching.length} usable${data.error ? ` (${data.error})` : ''}`);
+  return matching
     .slice(0, PER_SITE)
     .map((r) => {
       const shown = r.rich_snippet?.bottom?.detected_extensions || r.rich_snippet?.top?.detected_extensions || {};
@@ -67,6 +70,7 @@ export async function search(wants) {
   // Drop anything in the buyer's words that would change where we search
   const item = clean(wants.replace(/\b\w+:\S*/g, ' ').replace(/["()|]/g, ' '), 120);
   if (!item) return [];
+  console.log(`searching ${sites().length} shop(s)`);
   const results = await Promise.allSettled(sites().map((site) => searchSite(item, site)));
   results.filter((r) => r.status === 'rejected').forEach((r) => console.error(r.reason.message));
   return results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));

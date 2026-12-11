@@ -14,7 +14,7 @@ the matches for staff. Buyers are never shown the shop names, links or product t
 
    | Name | Value |
    |---|---|
-   | `FIND_SITES` | the web addresses to search, separated by commas |
+   | `FIND_SITES` | the web addresses to search, separated by commas or spaces |
    | `SERPAPI_KEY` | the key from step 2 |
    | `SUPABASE_SECRET_KEY` | Supabase → Project Settings → API Keys → Secret key |
 
