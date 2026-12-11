@@ -22,7 +22,19 @@
   </div>
 
   <div class="split" id="filled">
-    <div class="main stack" style="--g:16px" id="groups"></div>
+    <div class="main stack" style="--g:16px">
+      <div class="stack" style="--g:16px" id="groups"></div>
+      <section class="panel" id="buyer" aria-label="Your details" hidden>
+        <div class="panel-head"><span class="bold" style="font-size:17px">Your details</span></div>
+        <div class="grid" style="--min:240px;--g:12px;padding:20px">
+          <div class="field"><label for="buyer-name">Your name</label><input id="buyer-name" class="input" autocomplete="name" maxlength="80"></div>
+          <div class="field"><label for="buyer-mobile">Mobile number</label><input id="buyer-mobile" class="input" type="tel" autocomplete="tel" placeholder="0917 123 4567"></div>
+          <div class="field" style="grid-column:1/-1"><label for="buyer-address">House number, street and barangay</label><input id="buyer-address" class="input" autocomplete="street-address" maxlength="200"></div>
+          <div class="field"><label for="buyer-city">City or municipality</label><input id="buyer-city" class="input" autocomplete="address-level2" maxlength="80"></div>
+          <p class="xs muted" style="grid-column:1/-1">We use these to send your order to the seller and text you their answer.</p>
+        </div>
+      </section>
+    </div>
 
     <aside aria-label="Order summary" class="side card stack" style="--g:16px;border-radius:18px">
       <h2 style="font-size:20px">Summary</h2>
@@ -31,6 +43,7 @@
         <div class="row between muted"><span>Delivery</span><span id="delivery-total"></span></div>
         <div class="row between bold" style="padding-top:12px;border-top:1px solid var(--line-2);font-size:18px"><span>So far</span><span id="so-far"></span></div>
       </div>
+      <p class="error" id="send-error" role="alert" hidden></p>
       <a href="checkout" class="btn btn-primary btn-block" style="min-height:54px;font-weight:700" id="go"></a>
       <ol class="stack small muted" style="margin:0;padding:0 0 0 20px;--g:8px;line-height:1.5" id="how-it-works"></ol>
       <p class="xs muted" id="leave-note">You can leave while you wait. We text you a link when the seller answers.</p>
@@ -105,6 +118,54 @@
   });
   groupsEl.addEventListener('input', (e) => { const el = e.target; if (el.dataset.meta) cart.setShopMeta(el.dataset.shop, { [el.dataset.meta]: el.value }); });
   document.getElementById('restore').addEventListener('click', () => { cart.reset(); render(); });
+
+  /* ---------- Real orders by text message (when the server has SMS switched on) ---------- */
+  let smsOn = false;
+  const field = (id) => document.getElementById('buyer-' + id);
+  const saved = ISK.store.get('isk-buyer', {});
+  ['name', 'mobile', 'address', 'city'].forEach((k) => { field(k).value = saved[k] || ''; });
+  fetch('/api/order').then((r) => (r.ok ? r.json() : {})).then((d) => {
+    smsOn = d.enabled === true;
+    document.getElementById('buyer').hidden = !smsOn;
+  }).catch(() => {});
+
+  const messages = {
+    missing_details: 'Please fill in your name, address and city.',
+    bad_mobile: 'Please enter a mobile number like 0917 123 4567.',
+    rate_limited: 'You have sent several requests already. Please try again in an hour.',
+    no_vendor_phone: 'One of these sellers can’t receive orders by text yet. Please remove their item and try again.'
+  };
+  const go = document.getElementById('go');
+  go.addEventListener('click', async (e) => {
+    if (!smsOn) return;
+    e.preventDefault();
+    if (go.getAttribute('aria-disabled') === 'true') return;
+    const err = document.getElementById('send-error');
+    const fail = (code) => { err.textContent = messages[code] || 'We couldn’t send your request. Please try again.'; err.hidden = false; };
+    err.hidden = true;
+    const buyer = { name: field('name').value.trim(), mobile: field('mobile').value.trim(), address: field('address').value.trim(), city: field('city').value.trim() };
+    if (!buyer.name || !buyer.address || !buyer.city) return fail('missing_details');
+    if (!/^9\d{9}$/.test(buyer.mobile.replace(/\D/g, '').replace(/^63/, '').replace(/^0/, ''))) return fail('bad_mobile');
+    ISK.store.set('isk-buyer', buyer);
+    const shopNotes = {};
+    cart.groups().forEach((g) => { shopNotes[g.shopId] = { date: g.meta.date || '', notes: g.meta.notes || '' }; });
+    go.setAttribute('aria-disabled', 'true');
+    try {
+      const res = await fetch('/api/order', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ...buyer, shopNotes, items: cart.read().items.map((i) => ({ product_id: i.id, size_code: i.size || '', qty: i.qty })) })
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) return fail(data.error);
+      ISK.store.set('isk-live-order', { token: data.token, number: data.orderNumber });
+      cart.clear();
+      location.href = 'checkout';
+    } catch (x) {
+      fail();
+    } finally {
+      go.removeAttribute('aria-disabled');
+    }
+  });
   render();
 })();
 </script>

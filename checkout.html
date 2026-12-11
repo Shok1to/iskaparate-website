@@ -21,6 +21,8 @@
 (function () {
   const { cart, fmt, esc, store } = ISK;
   const root = document.getElementById('root');
+  const live = store.get('isk-live-order', null);
+  if (live && live.token) return showLiveOrder(live);
   const groups = cart.groups();
   const state = { reply: 'waiting', method: 'gcash', paid: false, counterTaken: false, paidTotal: 0 };
   const methods = [
@@ -138,6 +140,48 @@
     render();
   });
   render();
+
+  /* ---------- A real order: show the sellers' text replies ---------- */
+  function showLiveOrder(order) {
+    const views = {
+      waiting: ['note-warm', 'Waiting for the seller', 'We texted the seller. We’ll text you as soon as they reply.'],
+      accepted: ['note-green', 'Confirmed', 'The seller accepted your order. We will text you how to pay. Nothing has been charged yet.'],
+      counter_offer: ['note-warm', 'Order later', 'The seller can take your order at a later time. We will contact you about the new date.'],
+      declined: ['note-grey', 'Order declined', 'The seller can’t take this order. Nothing was charged.'],
+      expired: ['note-grey', 'No answer from the seller', 'This request closed after 2 hours. Nothing was charged.'],
+      cancelled: ['note-grey', 'We couldn’t reach the seller', 'This request was cancelled. Nothing was charged.']
+    };
+    const view = (status) => views[status] || views.accepted;
+    function draw(data) {
+      const has = (s) => data.shops.some((x) => x.status === s);
+      const overall = ['waiting', 'accepted', 'counter_offer', 'declined', 'expired', 'cancelled'].find(has) || 'accepted';
+      root.innerHTML = `
+        <div class="stack" style="--g:8px"><h1 class="h1">${view(overall)[1]}</h1><p class="muted">Order #${Number(data.order_number)}</p></div>
+        <section aria-label="Seller answers" class="panel" style="max-width:760px">
+          ${data.shops.map((s) => `<div class="stack" style="padding:20px;--g:12px;border-bottom:1px solid var(--line-2)">
+            <div class="row between baseline" style="--g:8px 16px"><span class="bold" style="font-size:17px">${esc(s.name)}</span><span class="bold">${fmt(s.total)}</span></div>
+            ${s.items.map((i) => `<span class="small muted">${esc(i.name)} × ${Number(i.qty)}</span>`).join('')}
+            <div class="stack note ${view(s.status)[0]}" style="--g:4px"><span class="bold">${view(s.status)[1]}</span><span class="small">${view(s.status)[2]}</span></div>
+          </div>`).join('')}
+        </section>
+        <div class="row"><a href="/#featured" class="btn btn-outline" id="done-order">Keep shopping</a></div>`;
+      document.getElementById('done-order').addEventListener('click', () => { if (!has('waiting')) localStorage.removeItem('isk-live-order'); });
+    }
+    root.innerHTML = '<p class="muted">Checking your order…</p>';
+    async function check() {
+      try {
+        const res = await fetch('/api/order?token=' + encodeURIComponent(order.token));
+        if (res.status === 404) { localStorage.removeItem('isk-live-order'); location.reload(); return; }
+        if (!res.ok) throw new Error(res.status);
+        const data = await res.json();
+        draw(data);
+        if (data.shops.some((s) => s.status === 'waiting')) setTimeout(check, 5000);
+      } catch (e) {
+        setTimeout(check, 10000);
+      }
+    }
+    check();
+  }
 })();
 </script>
 </body>

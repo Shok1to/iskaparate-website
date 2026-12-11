@@ -828,6 +828,28 @@
     ['We couldn’t send your application. Please check your internet connection and try again.', 'Hindi namin naipadala ang aplikasyon mo. Pakisuri ang internet connection mo at subukan ulit.'],
     ['Sorry, I couldn’t send that. Please check your internet connection and type your mobile number again.', 'Pasensya, hindi ko iyon naipadala. Pakisuri ang internet connection mo at i-type ulit ang mobile number mo.']
   ]);
+  add([
+    ['Your details', 'Ang detalye mo'],
+    ['Mobile number', 'Mobile number'],
+    ['We use these to send your order to the seller and text you their answer.', 'Gagamitin namin ito para ipadala ang order mo sa nagbebenta at i-text sa iyo ang sagot nila.'],
+    ['Please fill in your name, address and city.', 'Pakilagay ang pangalan, address at lungsod mo.'],
+    ['You have sent several requests already. Please try again in an hour.', 'Marami ka nang naipadalang request. Subukan ulit pagkalipas ng isang oras.'],
+    ['One of these sellers can’t receive orders by text yet. Please remove their item and try again.', 'May isang nagbebenta na hindi pa makakatanggap ng order sa text. Pakialis ang item nila at subukan ulit.'],
+    ['We couldn’t send your request. Please try again.', 'Hindi namin naipadala ang request mo. Pakisubukan ulit.'],
+    ['We texted the seller. We’ll text you as soon as they reply.', 'Na-text namin ang nagbebenta. Ite-text ka namin pagsagot nila.'],
+    ['Confirmed', 'Kumpirmado'],
+    ['The seller accepted your order. We will text you how to pay. Nothing has been charged yet.', 'Tinanggap ng nagbebenta ang order mo. Ite-text namin kung paano magbayad. Wala pang siningil.'],
+    ['Order later', 'Order sa ibang araw'],
+    ['The seller can take your order at a later time. We will contact you about the new date.', 'Matatanggap ng nagbebenta ang order mo sa ibang oras. Kokontakin ka namin tungkol sa bagong petsa.'],
+    ['Order declined', 'Tinanggihan ang order'],
+    ['The seller can’t take this order. Nothing was charged.', 'Hindi matatanggap ng nagbebenta ang order na ito. Walang siningil.'],
+    ['No answer from the seller', 'Walang sagot ang nagbebenta'],
+    ['This request closed after 2 hours. Nothing was charged.', 'Nagsara ang request pagkalipas ng 2 oras. Walang siningil.'],
+    ['We couldn’t reach the seller', 'Hindi namin makontak ang nagbebenta'],
+    ['This request was cancelled. Nothing was charged.', 'Kinansela ang request na ito. Walang siningil.'],
+    ['Keep shopping', 'Magpatuloy sa pamimili'],
+    ['Checking your order…', 'Tinitingnan ang order mo…']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 
