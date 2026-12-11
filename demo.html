@@ -25,6 +25,11 @@
   .replies button { min-height: 52px; border-radius: 12px; border: 2px solid #414042; background: #fff; color: #414042; font: inherit; font-size: 12px; cursor: pointer; }
   .replies button b { display: block; font-size: 19px; }
   .replies button:disabled { opacity: .35; cursor: default; }
+  .later { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-top: 1px solid #e5e2da; }
+  .later label { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+  .later input { min-height: 40px; padding: 0 10px; border: 1.5px solid #A9A47C; border-radius: 10px; font: inherit; font-weight: 400; }
+  .later-buttons { display: flex; gap: 8px; }
+  .later-buttons button { flex: 1; min-height: 42px; }
   @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) { .sms { animation: none; } }
 </style>
@@ -56,7 +61,16 @@
       <div class="phone">
         <div class="phone-head">Iskaparate</div>
         <div class="screen" id="vendor" aria-live="polite" translate="no"></div>
-        <div class="replies">
+        <form class="later" id="later" hidden novalidate>
+          <label>Later date<input type="date" id="later-date"></label>
+          <label><span id="qty-label">Smaller quantity</span><input type="number" id="later-qty" min="1" inputmode="numeric"></label>
+          <span class="error" id="later-err" role="alert" hidden></span>
+          <div class="later-buttons">
+            <button type="button" class="btn btn-outline btn-sm" id="later-cancel">Back</button>
+            <button type="submit" class="btn btn-primary btn-sm">Send L</button>
+          </div>
+        </form>
+        <div class="replies" id="replies">
           <button type="button" data-reply="A" disabled><b>A</b>Accept</button>
           <button type="button" data-reply="L" disabled><b>L</b>Later</button>
           <button type="button" data-reply="N" disabled><b>N</b>No</button>
@@ -80,17 +94,18 @@
     shop: group.shop.name,
     vendor: group.shop.short || group.shop.name,
     items: group.lines.map((l) => `${l.qty}x ${l.name}`).join('\n'),
-    total: (group.subtotal + group.shipping).toLocaleString('en-US')
-  } : { shop: 'Kusina ni Aling Rosa', vendor: 'Aling Rosa', items: '2x Ube halaya, 500 g', total: '660' };
+    total: (group.subtotal + group.shipping).toLocaleString('en-US'),
+    qty: group.lines.reduce((n, l) => n + l.qty, 0)
+  } : { shop: 'Kusina ni Aling Rosa', vendor: 'Aling Rosa', items: '2x Ube halaya, 500 g', total: '660', qty: 2 };
   $('vendor-title').textContent = `Vendor’s phone (${order.vendor})`;
   // The checkout page shows request #4821, so keep that number when coming from there
   let number = group ? 4820 : 4821;
 
   // Same wording as the real texts in api/_sms.mjs
-  const orderText = () => `Iskaparate order #${number}\n${order.items}\nTotal PHP ${order.total} incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later\nReply N = No\nPlease answer within 2 hours.`;
+  const orderText = () => `Iskaparate order #${number}\n${order.items}\nTotal PHP ${order.total} incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later, with a new date or smaller quantity (e.g. L Dec 15 or L QTY 1)\nReply N = No\nPlease answer within 2 hours.`;
   const buyerText = {
     A: () => `Iskaparate: Confirmed! ${order.shop} accepted your order #${number} (PHP ${order.total}). We will text you how to pay with GCash, Maya or InstaPay.`,
-    L: () => `Iskaparate: Order Later. ${order.shop} can take your order #${number}, but at a later time. We will contact you about the new date. Nothing has been charged.`,
+    L: (offer) => `Iskaparate: Order Later. ${order.shop} can't do order #${number} as requested, but offers: ${offer}. We will contact you to confirm. Nothing has been charged.`,
     N: () => `Iskaparate: Decline Order. Sorry, ${order.shop} can't take your order #${number}. Nothing has been charged.`
   };
   const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' };
@@ -104,27 +119,59 @@
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const step = (text) => { $('step').textContent = text; };
   const canReply = (yes) => buttons.forEach((b) => { b.disabled = !yes; });
+  function showLater(yes) {
+    $('later').hidden = !yes; $('replies').hidden = yes; $('later-err').hidden = true;
+    if (yes) $('vendor').scrollTop = $('vendor').scrollHeight;
+  }
 
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     ['buyer', 'vendor'].forEach((p) => { $(p).innerHTML = '<p class="idle">No messages yet</p>'; });
-    canReply(false); $('send').disabled = false; $('back').hidden = true;
+    canReply(false); showLater(false); $('later').reset(); $('send').disabled = false; $('back').hidden = true;
     step('Step 1: send an order.');
   }
   $('send').addEventListener('click', () => {
-    number += 1; $('send').disabled = true; $('back').hidden = true;
+    number += 1; $('send').disabled = true; $('back').hidden = true; $('later').reset();
     step('Sending the order to the vendor…');
     later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
   });
-  buttons.forEach((b) => b.addEventListener('click', () => {
-    const r = b.dataset.reply; canReply(false);
-    add('vendor', r, true);
+  // r is 'A', 'L' or 'N'. For L, offer = { text, sms, query }
+  function reply(r, offer) {
+    canReply(false); showLater(false);
+    add('vendor', offer ? 'L ' + offer.sms : r, true);
     step('Texting the customer…');
-    later(() => add('buyer', buyerText[r]()), 900);
-    later(() => { add('vendor', `Iskaparate: Got it. Order #${number}: ${said[r]}. We have texted the buyer.`); step('Done. The customer has the answer.'); $('send').disabled = false;
-      if (group) { $('back').href = 'checkout?reply=' + { A: 'accepted', L: 'counter', N: 'declined' }[r]; $('back').hidden = false; $('send').hidden = true; }
+    later(() => add('buyer', buyerText[r](offer && offer.text)), 900);
+    later(() => {
+      add('vendor', `Iskaparate: Got it. Order #${number}: ${offer ? `LATER (${offer.text})` : said[r]}. We have texted the buyer.`);
+      step('Done. The customer has the answer.'); $('send').disabled = false;
+      if (group) { $('back').href = 'checkout?reply=' + { A: 'accepted', L: 'counter', N: 'declined' }[r] + (offer ? '&' + offer.query : ''); $('back').hidden = false; $('send').hidden = true; }
     }, 1600);
+  }
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    if (b.dataset.reply !== 'L') return reply(b.dataset.reply);
+    $('qty-label').textContent = order.qty > 1 ? `Smaller quantity (ordered: ${order.qty})` : 'Smaller quantity (only 1 ordered)';
+    $('later-qty').disabled = order.qty < 2; $('later-qty').max = order.qty - 1;
+    showLater(true);
+    step('Step 3: the vendor gives a later date, a smaller quantity, or both.');
   }));
+  $('later-cancel').addEventListener('click', () => { showLater(false); step('Step 2: the vendor replies A, L or N.'); });
+  $('later').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const day = $('later-date').value;
+    const qty = Number($('later-qty').value) || 0;
+    const fail = (msg) => { $('later-err').textContent = msg; $('later-err').hidden = false; };
+    if (!day && !$('later-qty').value) return fail('Add a later date, a smaller quantity, or both.');
+    if ($('later-qty').value && !(Number.isInteger(qty) && qty >= 1 && qty < order.qty)) return fail(`Quantity must be less than ${order.qty}.`);
+    const date = day ? new Date(day + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).replace(',', '') : '';
+    const q = new URLSearchParams();
+    if (date) q.set('date', date);
+    if (qty) q.set('qty', qty);
+    reply('L', {
+      sms: [date, qty && 'QTY ' + qty].filter(Boolean).join(' '),
+      text: [date && 'new date ' + date, qty && `quantity ${qty} instead of ${order.qty}`].filter(Boolean).join(', '),
+      query: q.toString()
+    });
+  });
   $('reset').addEventListener('click', () => { $('send').hidden = false; reset(); });
   reset();
   if (group) $('send').click();

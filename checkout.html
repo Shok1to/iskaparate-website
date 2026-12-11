@@ -43,8 +43,27 @@
   // Coming back from the text-message demo with the seller's answer
   const answer = new URLSearchParams(location.search).get('reply');
   if (['accepted', 'counter', 'declined'].includes(answer)) state.reply = answer;
+  // With "later", the seller's offer: a new date, a smaller quantity, or both
+  const params = new URLSearchParams(location.search);
+  const later = { date: (params.get('date') || '').slice(0, 40), qty: Math.max(0, parseInt(params.get('qty'), 10) || 0) };
+  const hasOffer = () => Boolean(later.date || later.qty);
   // No made-to-order items: everything is ready to pay
   if (!confirmGroups.length) state.reply = 'accepted';
+
+  // The "New date" and "Quantity" lines of a seller's offer
+  function offerLines(date, qty) {
+    const row = (label, value) => `<div class="row between" style="--g:12px"><span>${label}</span><strong>${value}</strong></div>`;
+    return (date ? row('New date', esc(date)) : '') + (qty ? row('Quantity the seller can make', Number(qty)) : '');
+  }
+  // The buyer takes a smaller quantity: trim the order to match
+  function takeQuantity(qty) {
+    groups.forEach((g) => {
+      let left = qty;
+      g.lines.forEach((l) => { const n = Math.min(l.qty, left); left -= n; l.qty = n; l.total = l.unit * n; });
+      g.lines = g.lines.filter((l) => l.qty);
+      g.subtotal = g.lines.reduce((sum, l) => sum + l.total, 0);
+    });
+  }
 
   function payable() {
     return groups.filter((g) => !(g.confirmFirst && state.reply === 'declined'));
@@ -54,8 +73,9 @@
   function statusBlock(g) {
     const who = sellerName(g);
     if (state.reply === 'waiting') return `<div class="row note note-warm" style="--g:14px;flex-wrap:nowrap"><span class="pulse" aria-hidden="true"></span><div class="stack" style="--g:2px"><span class="bold">Waiting for ${esc(who)} to confirm</span><span class="small muted">We texted the seller at ${sentAt}. Most answer within 30 minutes; after 2 hours the request closes and nothing is charged.</span></div></div>`;
+    if (state.reply === 'counter' && hasOffer()) return `<div class="stack note note-warm" style="--g:12px;padding:16px"><span class="bold">${esc(who)} suggested a change</span><div class="stack small" style="--g:6px">${offerLines(later.date, later.qty)}</div><div class="row" style="--g:8px"><button type="button" class="btn btn-primary btn-sm" data-act="takeCounter" style="font-weight:700">Accept this offer</button><button type="button" class="btn btn-outline btn-sm" data-act="refuseCounter">No thanks, remove item</button></div></div>`;
     if (state.reply === 'counter') return `<div class="stack note note-warm" style="--g:12px;padding:16px"><span class="bold">${esc(who)} suggested a change</span><p style="font-size:15px;line-height:1.5">${g.shopId === 'rosa' ? '“Fully booked Saturday. I can have both jars ready <strong>Sunday 15 Dec, 10 am to 12 nn</strong>, same price.”' : '“I can have it ready <strong>one day later</strong>, same price.”'}</p><div class="row" style="--g:8px"><button type="button" class="btn btn-primary btn-sm" data-act="takeCounter" style="font-weight:700">Accept ${g.shopId === 'rosa' ? 'Sunday' : 'new date'}</button><button type="button" class="btn btn-outline btn-sm" data-act="refuseCounter">No thanks, remove item</button></div></div>`;
-    if (state.reply === 'accepted') return `<div class="row note note-green" style="--g:12px;flex-wrap:nowrap">${tick()}<div class="stack" style="--g:2px"><span class="bold">Accepted by ${esc(who)}</span><span class="small" style="color:#3F4A45">Delivery ${state.counterTaken && g.shopId === 'rosa' ? 'Sun 15 Dec, 10 am to 12 nn' : esc(g.meta.date || 'on the date you asked for')}</span></div></div>`;
+    if (state.reply === 'accepted') return `<div class="row note note-green" style="--g:12px;flex-wrap:nowrap">${tick()}<div class="stack" style="--g:2px"><span class="bold">Accepted by ${esc(who)}</span><span class="small" style="color:#3F4A45">Delivery ${state.counterTaken && later.date ? esc(later.date) : state.counterTaken && !hasOffer() && g.shopId === 'rosa' ? 'Sun 15 Dec, 10 am to 12 nn' : esc(g.meta.date || 'on the date you asked for')}</span></div></div>`;
     return `<div class="stack note note-grey" style="--g:6px"><span class="bold">${esc(who)} can’t take this order. Nothing was charged for it.</span><a href="/#featured" class="small bold">See similar shops</a></div>`;
   }
   function tick() { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>'; }
@@ -123,9 +143,10 @@
     if (b.dataset.method) { state.method = b.dataset.method; return render(); }
     const act = b.dataset.act;
     if (act === 'simAccept') Object.assign(state, { reply: 'accepted', counterTaken: false });
-    if (act === 'simCounter') state.reply = 'counter';
+    if (act === 'simCounter') { state.reply = 'counter'; later.date = ''; later.qty = 0; }
     if (act === 'simDecline' || act === 'refuseCounter') state.reply = 'declined';
-    if (act === 'takeCounter') Object.assign(state, { reply: 'accepted', counterTaken: true });
+    if (act === 'takeCounter') { Object.assign(state, { reply: 'accepted', counterTaken: true }); if (later.qty) takeQuantity(later.qty); }
+    if (act === 'simReset' && state.counterTaken && later.qty) { location.href = 'checkout'; return; }
     if (act === 'simReset') Object.assign(state, { reply: confirmGroups.length ? 'waiting' : 'accepted', counterTaken: false, method: 'gcash' });
     if (act === 'pay') {
       const pay = payable();
@@ -150,7 +171,7 @@
     const views = {
       waiting: ['note-warm', 'Waiting for the seller', 'We texted the seller. We’ll text you as soon as they reply.'],
       accepted: ['note-green', 'Confirmed', 'The seller accepted your order. We will text you how to pay. Nothing has been charged yet.'],
-      counter_offer: ['note-warm', 'Order later', 'The seller can take your order at a later time. We will contact you about the new date.'],
+      counter_offer: ['note-warm', 'Order later', 'The seller suggested a change. We will contact you to confirm. Nothing has been charged.'],
       declined: ['note-grey', 'Order declined', 'The seller can’t take this order. Nothing was charged.'],
       expired: ['note-grey', 'No answer from the seller', 'This request closed after 2 hours. Nothing was charged.'],
       cancelled: ['note-grey', 'We couldn’t reach the seller', 'This request was cancelled. Nothing was charged.']
@@ -165,7 +186,7 @@
           ${data.shops.map((s) => `<div class="stack" style="padding:20px;--g:12px;border-bottom:1px solid var(--line-2)">
             <div class="row between baseline" style="--g:8px 16px"><span class="bold" style="font-size:17px">${esc(s.name)}</span><span class="bold">${fmt(s.total)}</span></div>
             ${s.items.map((i) => `<span class="small muted">${esc(i.name)} × ${Number(i.qty)}</span>`).join('')}
-            <div class="stack note ${view(s.status)[0]}" style="--g:4px"><span class="bold">${view(s.status)[1]}</span><span class="small">${view(s.status)[2]}</span></div>
+            <div class="stack note ${view(s.status)[0]}" style="--g:4px"><span class="bold">${view(s.status)[1]}</span><span class="small">${view(s.status)[2]}</span>${s.status === 'counter_offer' ? `<div class="stack small" style="--g:6px">${offerLines(s.later_date, s.later_qty)}</div>` : ''}</div>
           </div>`).join('')}
         </section>
         <div class="row"><a href="/#featured" class="btn btn-outline" id="done-order">Keep shopping</a></div>`;

@@ -896,6 +896,12 @@
     ['We’re getting a lot of sign-ups right now. Please try again in an hour.', 'Marami ang nagsa-sign up ngayon. Subukan ulit pagkalipas ng isang oras.'],
     ['We couldn’t send your details. Please try again.', 'Hindi namin naipadala ang detalye mo. Pakisubukan ulit.']
   ]);
+  add([
+    ['Accept this offer', 'Tanggapin ang alok'],
+    ['New date', 'Bagong petsa'],
+    ['Quantity the seller can make', 'Dami na kayang gawin ng nagbebenta'],
+    ['The seller suggested a change. We will contact you to confirm. Nothing has been charged.', 'May iminungkahing pagbabago ang nagbebenta. Kokontakin ka namin para kumpirmahin. Wala pang siningil.']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

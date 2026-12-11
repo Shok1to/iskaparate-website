@@ -12,6 +12,7 @@ Supabase (Postgres). First-time setup steps are in [`supabase/README.md`](../sup
 | `supabase/seed.sql` | sample shops and products |
 | `supabase/migrations/20261211000000_sms_orders.sql` | text-message ordering |
 | `supabase/migrations/20261212000000_vendor_onboarding.sql` | vendor onboarding; hides the old sample shops |
+| `supabase/migrations/20261213000000_later_offer.sql` | later date or smaller quantity on an **L** reply |
 
 Run them by pasting into **SQL Editor** in the Supabase dashboard. There is no automatic migration:
 pushing to GitHub does not change the database.

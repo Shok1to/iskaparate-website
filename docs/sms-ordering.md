@@ -77,10 +77,16 @@ must be within 5 minutes. Unsigned or wrong requests get 401. Repeated events ar
 | Vendor sends | Result |
 |---|---|
 | `A`, `a.` | accept |
-| `L` | later |
+| `L Dec 15` | later, with a new date (kept as typed) |
+| `L QTY 1`, `L 1 jar` | later, with a smaller quantity |
+| `L Dec 15 QTY 1` | both |
+| `L` alone | the vendor is asked for a date or quantity; the order keeps waiting |
 | `N` | decline |
 | `A 4822` | accept order 4822, needed when more than one is waiting |
 | anything else | the vendor gets a help text |
+
+The quantity must be lower than the number of items ordered. The offer is stored in
+`order_shops.counter_message` (date) and `counter_qty`.
 
 Texts from numbers that aren't a vendor are ignored. A request expires after 2 hours.
 

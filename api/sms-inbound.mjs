@@ -1,6 +1,6 @@
 // POST /api/sms-inbound — the SMSGate app calls this each time the Iskaparate phone gets a text.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { buyerMessage, configured, json, parseReply, rpc, textAndLog, vendorAck } from './_sms.mjs';
+import { buyerMessage, configured, json, laterOffer, parseReply, rpc, textAndLog, vendorAck } from './_sms.mjs';
 
 // Only accept requests signed with the key from the app (Settings → Webhooks → Signing Key)
 function signedByOurPhone(raw, signature, timestamp) {
@@ -23,11 +23,11 @@ export async function POST(request) {
 
   const sender = event.payload && (event.payload.sender || event.payload.phoneNumber);
   const message = (event.payload && event.payload.message) || '';
-  const { code, orderNumber } = parseReply(message);
+  const { code, orderNumber, laterDate, laterQty } = parseReply(message);
 
   let r;
   try {
-    r = await rpc('sms_vendor_reply', { p_event_id: event.id, p_sender: sender, p_text: message, p_code: code, p_order_number: orderNumber });
+    r = await rpc('sms_vendor_reply', { p_event_id: event.id, p_sender: sender, p_text: message, p_code: code, p_order_number: orderNumber, p_later_date: laterDate, p_later_qty: laterQty });
   } catch (e) {
     console.error('sms_vendor_reply', e.message);
     return json({ error: 'server' }, 500); // the app will try again
@@ -35,14 +35,21 @@ export async function POST(request) {
 
   const vendor = String(sender || '').replace(/\D/g, '').slice(-10);
   if (r.result === 'answered') {
-    await textAndLog(r.buyer_mobile, buyerMessage(r.status, r.order_number, r.shop_name, r.total), r.order_shop_id);
-    await textAndLog(vendor, vendorAck(r.status, r.order_number), r.order_shop_id);
+    const offer = laterOffer(r);
+    await textAndLog(r.buyer_mobile, buyerMessage(r.status, r.order_number, r.shop_name, r.total, offer), r.order_shop_id);
+    await textAndLog(vendor, vendorAck(r.status, r.order_number, offer), r.order_shop_id);
+  } else if (r.result === 'need_details') {
+    await textAndLog(vendor, `Iskaparate: For order #${r.order_number}, reply L with a new date, a smaller quantity, or both. Examples: L Dec 15 / L QTY 1 / L Dec 15 QTY 1`);
+  } else if (r.result === 'bad_qty') {
+    await textAndLog(vendor, r.ordered_qty > 1
+      ? `Iskaparate: Order #${r.order_number} is for ${r.ordered_qty}. For a smaller quantity, send a number below ${r.ordered_qty}, e.g. L QTY 1`
+      : `Iskaparate: Order #${r.order_number} is for only 1. Reply L with a new date, or N for no.`);
   } else if (r.result === 'which_order') {
     await textAndLog(vendor, `Iskaparate: You have more than one order waiting (${r.order_numbers.join(', ')}). Reply with the letter and number, e.g. A ${r.order_numbers[0]}`);
   } else if (r.result === 'none_waiting') {
     await textAndLog(vendor, 'Iskaparate: No order is waiting for that answer. It may have closed after 2 hours.');
   } else if (r.result === 'help') {
-    await textAndLog(vendor, 'Iskaparate: Please reply A to accept, L for later, or N for no.');
+    await textAndLog(vendor, 'Iskaparate: Please reply A to accept, N for no, or L with a new date or smaller quantity (e.g. L Dec 15).');
   }
   return json({ result: r.result });
 }
