@@ -40,6 +40,9 @@
     root.innerHTML = `<h1 class="h1">Checkout</h1><div class="card stack" style="--g:14px;align-items:flex-start;padding:32px"><h2 class="h3">Nothing to check out yet</h2><p class="muted">Your cart is empty.</p><a class="btn btn-primary" href="/#featured">Start shopping</a></div>`;
     return;
   }
+  // Coming back from the text-message demo with the seller's answer
+  const answer = new URLSearchParams(location.search).get('reply');
+  if (['accepted', 'counter', 'declined'].includes(answer)) state.reply = answer;
   // No made-to-order items: everything is ready to pay
   if (!confirmGroups.length) state.reply = 'accepted';
 
@@ -80,6 +83,7 @@
       <div class="stack" style="--g:8px"><h1 class="h1">${heading}</h1><p class="muted">Request #4821 · sent ${sentDay}, ${sentAt}</p></div>
       <div class="split">
         <div class="main stack" style="--g:16px">
+          ${state.reply === 'waiting' ? '<a href="demo?order=cart" class="btn btn-primary btn-lg">See the text messages</a>' : ''}
           <section aria-label="Seller answers" class="panel">
             ${groups.map((g, i) => `<div class="stack" style="padding:20px;--g:12px;${i < groups.length - 1 ? 'border-bottom:1px solid var(--line-2)' : ''}">
               <div class="row between baseline" style="--g:8px 16px"><span class="bold" style="font-size:17px">${esc(g.shop.name)}</span><span class="small muted">${g.lines.map((l) => esc(l.name) + ' × ' + l.qty).join(', ')} · ${g.how === 'seller' ? 'delivered by the seller' : 'courier delivery'}</span></div>

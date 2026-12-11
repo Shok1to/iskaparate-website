@@ -850,6 +850,7 @@
     ['Keep shopping', 'Magpatuloy sa pamimili'],
     ['Checking your order…', 'Tinitingnan ang order mo…']
   ]);
+  add([['See the text messages', 'Tingnan ang mga text']]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

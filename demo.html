@@ -38,6 +38,7 @@
     <div class="row" style="--g:10px;justify-content:center">
       <button type="button" class="btn btn-primary" id="send">Send a sample order</button>
       <button type="button" class="btn btn-outline" id="reset">Start over</button>
+      <a class="btn btn-primary" id="back" href="checkout" hidden>Back to the order</a>
     </div>
     <p class="bold" id="step" role="status"></p>
   </div>
@@ -51,7 +52,7 @@
       </div>
     </section>
     <section class="phone-col" aria-label="Vendor’s phone">
-      <h2 style="font-size:18px">Vendor’s phone (Aling Rosa)</h2>
+      <h2 style="font-size:18px" id="vendor-title">Vendor’s phone (Aling Rosa)</h2>
       <div class="phone">
         <div class="phone-head">Iskaparate</div>
         <div class="screen" id="vendor" aria-live="polite" translate="no"></div>
@@ -65,19 +66,32 @@
   </div>
 </main>
 
+<script src="assets/js/site.js"></script>
 <script>
 (function () {
   const $ = (id) => document.getElementById(id);
   const buttons = [...document.querySelectorAll('[data-reply]')];
   let timers = [];
-  let number = 4821;
+  // Arriving from checkout: use what is in the cart. Otherwise show a sample order.
+  const fromCart = new URLSearchParams(location.search).get('order') === 'cart';
+  const groups = fromCart ? ISK.cart.groups() : [];
+  const group = groups.find((g) => g.shopId === ISK.store.get('isk-last-shop', '')) || groups[0];
+  const order = group ? {
+    shop: group.shop.name,
+    vendor: group.shop.short || group.shop.name,
+    items: group.lines.map((l) => `${l.qty}x ${l.name}`).join('\n'),
+    total: (group.subtotal + group.shipping).toLocaleString('en-US')
+  } : { shop: 'Kusina ni Aling Rosa', vendor: 'Aling Rosa', items: '2x Ube halaya, 500 g', total: '660' };
+  $('vendor-title').textContent = `Vendor’s phone (${order.vendor})`;
+  // The checkout page shows request #4821, so keep that number when coming from there
+  let number = group ? 4820 : 4821;
 
   // Same wording as the real texts in api/_sms.mjs
-  const orderText = () => `Iskaparate order #${number}\n2x Ube halaya, 500 g\nTotal PHP 660 incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later\nReply N = No\nPlease answer within 2 hours.`;
+  const orderText = () => `Iskaparate order #${number}\n${order.items}\nTotal PHP ${order.total} incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later\nReply N = No\nPlease answer within 2 hours.`;
   const buyerText = {
-    A: () => `Iskaparate: Confirmed! Kusina ni Aling Rosa accepted your order #${number} (PHP 660). We will text you how to pay with GCash, Maya or InstaPay.`,
-    L: () => `Iskaparate: Order Later. Kusina ni Aling Rosa can take your order #${number}, but at a later time. We will contact you about the new date. Nothing has been charged.`,
-    N: () => `Iskaparate: Decline Order. Sorry, Kusina ni Aling Rosa can't take your order #${number}. Nothing has been charged.`
+    A: () => `Iskaparate: Confirmed! ${order.shop} accepted your order #${number} (PHP ${order.total}). We will text you how to pay with GCash, Maya or InstaPay.`,
+    L: () => `Iskaparate: Order Later. ${order.shop} can take your order #${number}, but at a later time. We will contact you about the new date. Nothing has been charged.`,
+    N: () => `Iskaparate: Decline Order. Sorry, ${order.shop} can't take your order #${number}. Nothing has been charged.`
   };
   const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' };
 
@@ -94,11 +108,11 @@
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     ['buyer', 'vendor'].forEach((p) => { $(p).innerHTML = '<p class="idle">No messages yet</p>'; });
-    canReply(false); $('send').disabled = false;
+    canReply(false); $('send').disabled = false; $('back').hidden = true;
     step('Step 1: send an order.');
   }
   $('send').addEventListener('click', () => {
-    number += 1; $('send').disabled = true;
+    number += 1; $('send').disabled = true; $('back').hidden = true;
     step('Sending the order to the vendor…');
     later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
   });
@@ -107,10 +121,13 @@
     add('vendor', r, true);
     step('Texting the customer…');
     later(() => add('buyer', buyerText[r]()), 900);
-    later(() => { add('vendor', `Iskaparate: Got it. Order #${number}: ${said[r]}. We have texted the buyer.`); step('Done. The customer has the answer.'); $('send').disabled = false; }, 1600);
+    later(() => { add('vendor', `Iskaparate: Got it. Order #${number}: ${said[r]}. We have texted the buyer.`); step('Done. The customer has the answer.'); $('send').disabled = false;
+      if (group) { $('back').href = 'checkout?reply=' + { A: 'accepted', L: 'counter', N: 'declined' }[r]; $('back').hidden = false; $('send').hidden = true; }
+    }, 1600);
   }));
-  $('reset').addEventListener('click', reset);
+  $('reset').addEventListener('click', () => { $('send').hidden = false; reset(); });
   reset();
+  if (group) $('send').click();
 })();
 </script>
 </body>

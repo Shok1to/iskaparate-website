@@ -138,6 +138,7 @@
     const meta = {};
     if (dateInput.value) meta.date = new Date(dateInput.value + 'T00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });
     cart.setShopMeta(p.shop, meta);
+    ISK.store.set('isk-last-shop', p.shop);
     toast('Added to cart');
     setTimeout(() => { location.href = 'cart'; }, 600);
   });
