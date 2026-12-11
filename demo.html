@@ -23,6 +23,7 @@
   .idle { margin: auto; text-align: center; color: #77756f; font-size: 14px; }
   .replies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; border-top: 1px solid #e5e2da; }
   .replies button { min-height: 52px; border-radius: 12px; border: 2px solid #414042; background: #fff; color: #414042; font: inherit; font-size: 12px; cursor: pointer; }
+  .replies.two { grid-template-columns: repeat(2, 1fr); }
   .replies button b { display: block; font-size: 19px; }
   .replies button:disabled { opacity: .35; cursor: default; }
   .later { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-top: 1px solid #e5e2da; }
@@ -54,6 +55,10 @@
       <div class="phone">
         <div class="phone-head">Iskaparate</div>
         <div class="screen" id="buyer" aria-live="polite" translate="no"></div>
+        <div class="replies two" id="buyer-replies" hidden>
+          <button type="button" data-answer="A"><b>A</b>Accept</button>
+          <button type="button" data-answer="D"><b>D</b>Decline</button>
+        </div>
       </div>
     </section>
     <section class="phone-col" aria-label="Vendor’s phone">
@@ -95,8 +100,10 @@
     vendor: group.shop.short || group.shop.name,
     items: group.lines.map((l) => `${l.qty}x ${l.name}`).join('\n'),
     total: (group.subtotal + group.shipping).toLocaleString('en-US'),
-    qty: group.lines.reduce((n, l) => n + l.qty, 0)
-  } : { shop: 'Kusina ni Aling Rosa', vendor: 'Aling Rosa', items: '2x Ube halaya, 500 g', total: '660', qty: 2 };
+    qty: group.lines.reduce((n, l) => n + l.qty, 0),
+    unit: group.lines[0].unit,
+    fee: group.shipping
+  } : { shop: 'Kusina ni Aling Rosa', vendor: 'Aling Rosa', items: '2x Ube halaya, 500 g', total: '660', qty: 2, unit: 280, fee: 100 };
   $('vendor-title').textContent = `Vendor’s phone (${order.vendor})`;
   // The checkout page shows request #4821, so keep that number when coming from there
   let number = group ? 4820 : 4821;
@@ -105,7 +112,7 @@
   const orderText = () => `Iskaparate order #${number}\n${order.items}\nTotal PHP ${order.total} incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later, with a new date or smaller quantity (e.g. L Dec 15 or L QTY 1)\nReply N = No\nPlease answer within 2 hours.`;
   const buyerText = {
     A: () => `Iskaparate: Confirmed! ${order.shop} accepted your order #${number} (PHP ${order.total}). We will text you how to pay with GCash, Maya or InstaPay.`,
-    L: (offer) => `Iskaparate: Order Later. ${order.shop} can't do order #${number} as requested, but offers: ${offer.text}.${offer.qty ? ' Please reorder at a later time the quantity that we cannot fulfill at this time.' : ''} We will contact you to confirm. Nothing has been charged.`,
+    L: (offer) => `Iskaparate: Order Later. ${order.shop} can't do order #${number} as requested, but offers: ${offer.text}.${offer.qty ? ' Please reorder at a later time the quantity that we cannot fulfill at this time.' : ''} Reply A to accept or D to decline. Nothing has been charged.`,
     N: () => `Iskaparate: Decline Order. Sorry, ${order.shop} can't take your order #${number}. Nothing has been charged.`
   };
   const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' };
@@ -127,26 +134,54 @@
   function reset() {
     timers.forEach(clearTimeout); timers = [];
     ['buyer', 'vendor'].forEach((p) => { $(p).innerHTML = '<p class="idle">No messages yet</p>'; });
-    canReply(false); showLater(false); $('later').reset(); $('send').disabled = false; $('back').hidden = true;
+    canReply(false); showLater(false); $('later').reset(); $('buyer-replies').hidden = true; $('send').disabled = false; $('back').hidden = true;
     step('Step 1: send an order.');
   }
   $('send').addEventListener('click', () => {
-    number += 1; $('send').disabled = true; $('back').hidden = true; $('later').reset();
+    number += 1; $('send').disabled = true; $('back').hidden = true; $('later').reset(); $('buyer-replies').hidden = true;
     step('Sending the order to the vendor…');
     later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
   });
-  // r is 'A', 'L' or 'N'. For L, offer = { text, sms, query }
+  // The order is settled: offer the way back to the order page
+  function finish(query) {
+    step('Done. Both sides have the answer.'); $('send').disabled = false;
+    if (group) { $('back').href = 'checkout?' + query; $('back').hidden = false; $('send').hidden = true; }
+  }
+  let pending = null; // the vendor's "later" offer, waiting for the customer
+
+  // r is 'A', 'L' or 'N'. For L, offer = { text, sms, query, date, qty }
   function reply(r, offer) {
     canReply(false); showLater(false);
     add('vendor', offer ? 'L ' + offer.sms : r, true);
     step('Texting the customer…');
     later(() => add('buyer', buyerText[r](offer)), 900);
     later(() => {
-      add('vendor', `Iskaparate: Got it. Order #${number}: ${offer ? `LATER (${offer.text})` : said[r]}. We have texted the buyer.`);
-      step('Done. The customer has the answer.'); $('send').disabled = false;
-      if (group) { $('back').href = 'checkout?reply=' + { A: 'accepted', L: 'counter', N: 'declined' }[r] + (offer ? '&' + offer.query : ''); $('back').hidden = false; $('send').hidden = true; }
+      add('vendor', `Iskaparate: Got it. Order #${number}: ${offer ? `LATER (${offer.text}). We asked the buyer to accept or decline.` : said[r] + '. We have texted the buyer.'}`);
+      if (!offer) return finish('reply=' + (r === 'A' ? 'accepted' : 'declined'));
+      pending = offer; $('buyer-replies').hidden = false;
+      $('buyer').scrollTop = $('buyer').scrollHeight;
+      step('Step 4: the customer replies A to accept or D to decline.');
     }, 1600);
   }
+  document.querySelectorAll('[data-answer]').forEach((b) => b.addEventListener('click', () => {
+    const yes = b.dataset.answer === 'A';
+    const offer = pending;
+    $('buyer-replies').hidden = true;
+    add('buyer', b.dataset.answer, true);
+    step('Texting the vendor…');
+    const terms = [offer.date && 'date ' + offer.date, offer.qty && 'quantity ' + offer.qty].filter(Boolean).join(', ');
+    // Accepting fewer items changes the price
+    const total = offer.qty ? (order.unit * offer.qty + order.fee).toLocaleString('en-US') : order.total;
+    later(() => add('buyer', yes
+      ? `Iskaparate: Confirmed! You accepted the new offer for order #${number} (PHP ${total}). We will text you how to pay with GCash, Maya or InstaPay.`
+      : `Iskaparate: You declined the offer for order #${number}. The order is cancelled. Nothing has been charged.`), 900);
+    later(() => {
+      add('vendor', yes
+        ? `Iskaparate: The buyer ACCEPTED your offer for order #${number}: ${terms}. Please prepare it.`
+        : `Iskaparate: The buyer DECLINED your offer for order #${number}. No need to prepare it.`);
+      finish(yes ? 'reply=accepted&taken=1&' + offer.query : 'reply=declined&by=buyer');
+    }, 1600);
+  }));
   buttons.forEach((b) => b.addEventListener('click', () => {
     if (b.dataset.reply !== 'L') return reply(b.dataset.reply);
     $('qty-label').textContent = order.qty > 1 ? `Smaller quantity (ordered: ${order.qty})` : 'Smaller quantity (only 1 ordered)';
@@ -170,6 +205,7 @@
       sms: [date, qty && 'QTY ' + qty].filter(Boolean).join(' '),
       text: [date && 'new date ' + date, qty && `quantity ${qty} instead of ${order.qty}`].filter(Boolean).join(', '),
       query: q.toString(),
+      date,
       qty
     });
   });

@@ -902,6 +902,12 @@
     ['Quantity the seller can make', 'Dami na kayang gawin ng nagbebenta'],
     ['The seller suggested a change. We will contact you to confirm. Nothing has been charged.', 'May iminungkahing pagbabago ang nagbebenta. Kokontakin ka namin para kumpirmahin. Wala pang siningil.']
   ]);
+  add([
+    ['The seller suggested a change. Reply to our text with A to accept or D to decline.', 'May iminungkahing pagbabago ang nagbebenta. Sumagot sa text namin ng A para tanggapin o D para tanggihan.'],
+    ['Offer declined', 'Tinanggihan ang alok'],
+    ['You declined the seller’s offer. Nothing was charged.', 'Tinanggihan mo ang alok ng nagbebenta. Walang siningil.'],
+    ['You declined the offer. Nothing was charged.', 'Tinanggihan mo ang alok. Walang siningil.']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

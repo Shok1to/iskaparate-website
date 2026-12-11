@@ -13,6 +13,7 @@ Supabase (Postgres). First-time setup steps are in [`supabase/README.md`](../sup
 | `supabase/migrations/20261211000000_sms_orders.sql` | text-message ordering |
 | `supabase/migrations/20261212000000_vendor_onboarding.sql` | vendor onboarding; hides the old sample shops |
 | `supabase/migrations/20261213000000_later_offer.sql` | later date or smaller quantity on an **L** reply |
+| `supabase/migrations/20261214000000_buyer_answer.sql` | buyer's **A** or **D** answer to that offer |
 
 Run them by pasting into **SQL Editor** in the Supabase dashboard. There is no automatic migration:
 pushing to GitHub does not change the database.
@@ -79,6 +80,7 @@ Row-level security is on for every table.
 | `onboard_vendor` | `/onboard` page (anyone) | save a new vendor's shop as a draft |
 | `create_sms_order` | server | save a buyer's request, priced from the database |
 | `sms_vendor_reply` | server | record a vendor's A, L or N |
+| `sms_buyer_reply` | server | record a buyer's A or D to an offer |
 | `sms_sent` | server | log an outgoing text; cancel if the vendor text failed |
 | `sms_order_status` | server | status for the buyer's checkout page; expires old requests |
 | `settle_order` | other functions | mark an order ready to pay or cancelled |

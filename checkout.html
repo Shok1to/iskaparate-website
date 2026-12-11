@@ -47,6 +47,7 @@
   const params = new URLSearchParams(location.search);
   const later = { date: (params.get('date') || '').slice(0, 40), qty: Math.max(0, parseInt(params.get('qty'), 10) || 0) };
   const hasOffer = () => Boolean(later.date || later.qty);
+  const buyerDeclined = params.get('by') === 'buyer';
   // No made-to-order items: everything is ready to pay
   if (!confirmGroups.length) state.reply = 'accepted';
 
@@ -65,6 +66,10 @@
     });
   }
 
+  // The buyer already accepted the offer by text
+  const takenByText = state.reply === 'accepted' && params.get('taken') === '1' && hasOffer();
+  if (takenByText) { state.counterTaken = true; if (later.qty) takeQuantity(later.qty); }
+
   function payable() {
     return groups.filter((g) => !(g.confirmFirst && state.reply === 'declined'));
   }
@@ -76,6 +81,7 @@
     if (state.reply === 'counter' && hasOffer()) return `<div class="stack note note-warm" style="--g:12px;padding:16px"><span class="bold">${esc(who)} suggested a change</span><div class="stack small" style="--g:6px">${offerLines(later.date, later.qty)}</div><div class="row" style="--g:8px"><button type="button" class="btn btn-primary btn-sm" data-act="takeCounter" style="font-weight:700">Accept this offer</button><button type="button" class="btn btn-outline btn-sm" data-act="refuseCounter">No thanks, remove item</button></div></div>`;
     if (state.reply === 'counter') return `<div class="stack note note-warm" style="--g:12px;padding:16px"><span class="bold">${esc(who)} suggested a change</span><p style="font-size:15px;line-height:1.5">${g.shopId === 'rosa' ? '“Fully booked Saturday. I can have both jars ready <strong>Sunday 15 Dec, 10 am to 12 nn</strong>, same price.”' : '“I can have it ready <strong>one day later</strong>, same price.”'}</p><div class="row" style="--g:8px"><button type="button" class="btn btn-primary btn-sm" data-act="takeCounter" style="font-weight:700">Accept ${g.shopId === 'rosa' ? 'Sunday' : 'new date'}</button><button type="button" class="btn btn-outline btn-sm" data-act="refuseCounter">No thanks, remove item</button></div></div>`;
     if (state.reply === 'accepted') return `<div class="row note note-green" style="--g:12px;flex-wrap:nowrap">${tick()}<div class="stack" style="--g:2px"><span class="bold">Accepted by ${esc(who)}</span><span class="small" style="color:#3F4A45">Delivery ${state.counterTaken && later.date ? esc(later.date) : state.counterTaken && !hasOffer() && g.shopId === 'rosa' ? 'Sun 15 Dec, 10 am to 12 nn' : esc(g.meta.date || 'on the date you asked for')}</span></div></div>`;
+    if (buyerDeclined) return `<div class="stack note note-grey" style="--g:6px"><span class="bold">You declined the offer. Nothing was charged.</span><a href="/#featured" class="small bold">See similar shops</a></div>`;
     return `<div class="stack note note-grey" style="--g:6px"><span class="bold">${esc(who)} can’t take this order. Nothing was charged for it.</span><a href="/#featured" class="small bold">See similar shops</a></div>`;
   }
   function tick() { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>'; }
@@ -171,15 +177,17 @@
     const views = {
       waiting: ['note-warm', 'Waiting for the seller', 'We texted the seller. We’ll text you as soon as they reply.'],
       accepted: ['note-green', 'Confirmed', 'The seller accepted your order. We will text you how to pay. Nothing has been charged yet.'],
-      counter_offer: ['note-warm', 'Order later', 'The seller suggested a change. We will contact you to confirm. Nothing has been charged.'],
+      counter_offer: ['note-warm', 'Order later', 'The seller suggested a change. Reply to our text with A to accept or D to decline.'],
+      buyer_declined: ['note-grey', 'Offer declined', 'You declined the seller’s offer. Nothing was charged.'],
       declined: ['note-grey', 'Order declined', 'The seller can’t take this order. Nothing was charged.'],
       expired: ['note-grey', 'No answer from the seller', 'This request closed after 2 hours. Nothing was charged.'],
       cancelled: ['note-grey', 'We couldn’t reach the seller', 'This request was cancelled. Nothing was charged.']
     };
     const view = (status) => views[status] || views.accepted;
     function draw(data) {
+      data.shops.forEach((s) => { if (s.buyer_answer === 'declined') s.status = 'buyer_declined'; });
       const has = (s) => data.shops.some((x) => x.status === s);
-      const overall = ['waiting', 'accepted', 'counter_offer', 'declined', 'expired', 'cancelled'].find(has) || 'accepted';
+      const overall = ['waiting', 'counter_offer', 'accepted', 'buyer_declined', 'declined', 'expired', 'cancelled'].find(has) || 'accepted';
       root.innerHTML = `
         <div class="stack" style="--g:8px"><h1 class="h1">${view(overall)[1]}</h1><p class="muted">Order #${Number(data.order_number)}</p></div>
         <section aria-label="Seller answers" class="panel" style="max-width:760px">
@@ -190,7 +198,7 @@
           </div>`).join('')}
         </section>
         <div class="row"><a href="/#featured" class="btn btn-outline" id="done-order">Keep shopping</a></div>`;
-      document.getElementById('done-order').addEventListener('click', () => { if (!has('waiting')) localStorage.removeItem('isk-live-order'); });
+      document.getElementById('done-order').addEventListener('click', () => { if (!has('waiting') && !has('counter_offer')) localStorage.removeItem('isk-live-order'); });
     }
     root.innerHTML = '<p class="muted">Checking your order…</p>';
     async function check() {
@@ -200,7 +208,8 @@
         if (!res.ok) throw new Error(res.status);
         const data = await res.json();
         draw(data);
-        if (data.shops.some((s) => s.status === 'waiting')) setTimeout(check, 5000);
+        // Keep checking while anyone still has to answer
+        if (data.shops.some((s) => s.status === 'waiting' || s.status === 'counter_offer')) setTimeout(check, 5000);
       } catch (e) {
         setTimeout(check, 10000);
       }

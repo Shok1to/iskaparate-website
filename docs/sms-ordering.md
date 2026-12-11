@@ -90,6 +90,19 @@ The quantity must be lower than the number of items ordered. The offer is stored
 
 Texts from numbers that aren't a vendor are ignored. A request expires after 2 hours.
 
+## The buyer's answer to an offer
+
+After an **L** reply, the order is `counter_offer` until the buyer texts back.
+
+| Buyer sends | Result |
+|---|---|
+| `A` | accepted; a smaller quantity trims the order and its total |
+| `D` | declined |
+| anything else | the buyer gets a help text |
+
+`api/sms-inbound.mjs` first asks `sms_buyer_reply`; if that returns `not_buyer`, the text is
+handled as a vendor's reply. The vendor is texted the buyer's answer.
+
 ## Safety measures to keep
 
 - The secret key is used only on the server.

@@ -1,6 +1,6 @@
 // POST /api/sms-inbound — the SMSGate app calls this each time the Iskaparate phone gets a text.
 import { createHmac, timingSafeEqual } from 'node:crypto';
-import { buyerMessage, configured, json, laterOffer, parseReply, rpc, textAndLog, vendorAck } from './_sms.mjs';
+import { buyerAnswerMessages, buyerMessage, configured, json, laterOffer, parseReply, rpc, textAndLog, vendorAck } from './_sms.mjs';
 
 // Only accept requests signed with the key from the app (Settings → Webhooks → Signing Key)
 function signedByOurPhone(raw, signature, timestamp) {
@@ -25,6 +25,29 @@ export async function POST(request) {
   const message = (event.payload && event.payload.message) || '';
   const { code, orderNumber, laterDate, laterQty } = parseReply(message);
 
+  const from = String(sender || '').replace(/\D/g, '').slice(-10);
+
+  // Is it a buyer answering a vendor's "later" offer?
+  let b;
+  try {
+    b = await rpc('sms_buyer_reply', { p_event_id: event.id, p_sender: sender, p_text: message, p_code: code, p_order_number: orderNumber });
+  } catch (e) {
+    console.error('sms_buyer_reply', e.message);
+    return json({ error: 'server' }, 500);
+  }
+  if (b.result !== 'not_buyer') {
+    if (b.result === 'answered') {
+      const texts = buyerAnswerMessages(b);
+      await textAndLog(b.buyer_mobile, texts.buyer, b.order_shop_id);
+      await textAndLog(b.vendor_mobile, texts.vendor, b.order_shop_id);
+    } else if (b.result === 'which_order') {
+      await textAndLog(from, `Iskaparate: You have more than one offer to answer (${b.order_numbers.join(', ')}). Reply with the letter and number, e.g. A ${b.order_numbers[0]}`);
+    } else if (b.result === 'help') {
+      await textAndLog(from, 'Iskaparate: Please reply A to accept the offer or D to decline it.');
+    }
+    return json({ result: b.result });
+  }
+
   let r;
   try {
     r = await rpc('sms_vendor_reply', { p_event_id: event.id, p_sender: sender, p_text: message, p_code: code, p_order_number: orderNumber, p_later_date: laterDate, p_later_qty: laterQty });
@@ -33,7 +56,7 @@ export async function POST(request) {
     return json({ error: 'server' }, 500); // the app will try again
   }
 
-  const vendor = String(sender || '').replace(/\D/g, '').slice(-10);
+  const vendor = from;
   if (r.result === 'answered') {
     const offer = laterOffer(r);
     await textAndLog(r.buyer_mobile, buyerMessage(r.status, r.order_number, r.shop_name, r.total, offer, Boolean(r.later_qty)), r.order_shop_id);

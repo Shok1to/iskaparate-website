@@ -15,6 +15,9 @@
 Examples of **L**: `L Dec 15` (later date), `L QTY 1` (fewer items), `L Dec 15 QTY 1` (both).
 If a vendor sends only `L`, they get a text asking for the date or quantity.
 
+After an **L** offer, the **buyer replies A** to accept or **D** to decline, and the vendor is texted
+the buyer's answer.
+
 If the vendor has more than one order waiting, they add the number: `A 4822`.
 A request closes if nobody answers within 2 hours.
 
@@ -33,7 +36,8 @@ A request closes if nobody answers within 2 hours.
 ## Step 2: the database (Supabase)
 
 1. **SQL Editor → New query**, paste all of `supabase/migrations/20261211000000_sms_orders.sql`, click **Run**.
-   Then do the same with `supabase/migrations/20261213000000_later_offer.sql`.
+   Then do the same with `supabase/migrations/20261213000000_later_offer.sql`,
+   and then `supabase/migrations/20261214000000_buyer_answer.sql`.
 2. Add each vendor's mobile number. For a test, use a phone you can reply from:
 
    ```sql

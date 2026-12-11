@@ -89,20 +89,35 @@ const REORDER = 'Please reorder at a later time the quantity that we cannot fulf
 
 export function buyerMessage(status, orderNumber, shopName, total, offer, partQuantity) {
   if (status === 'accepted') return `Iskaparate: Confirmed! ${shopName} accepted your order #${orderNumber} (${money(total)}). We will text you how to pay with GCash, Maya or InstaPay.`;
-  if (status === 'counter_offer') return `Iskaparate: Order Later. ${shopName} can't do order #${orderNumber} as requested, but offers: ${offer}.${partQuantity ? ' ' + REORDER : ''} We will contact you to confirm. Nothing has been charged.`;
+  if (status === 'counter_offer') return `Iskaparate: Order Later. ${shopName} can't do order #${orderNumber} as requested, but offers: ${offer}.${partQuantity ? ' ' + REORDER : ''} Reply A to accept or D to decline. Nothing has been charged.`;
   return `Iskaparate: Decline Order. Sorry, ${shopName} can't take your order #${orderNumber}. Nothing has been charged.`;
 }
 
 export function vendorAck(status, orderNumber, offer) {
   const said = status === 'accepted' ? 'ACCEPTED' : status === 'counter_offer' ? `LATER (${offer})` : 'NO';
-  return `Iskaparate: Got it. Order #${orderNumber}: ${said}. We have texted the buyer.`;
+  const next = status === 'counter_offer' ? 'We asked the buyer to accept or decline.' : 'We have texted the buyer.';
+  return `Iskaparate: Got it. Order #${orderNumber}: ${said}. ${next}`;
 }
 
-// "A", "N 4822", "L Dec 15", "L QTY 1", "L 4822 Sunday qty 2"
+// After the buyer answers a "later" offer: what each side is told
+export function buyerAnswerMessages(r) {
+  if (!r.accepted) return {
+    buyer: `Iskaparate: You declined the offer for order #${r.order_number}. The order is cancelled. Nothing has been charged.`,
+    vendor: `Iskaparate: The buyer DECLINED your offer for order #${r.order_number}. No need to prepare it.`
+  };
+  const date = clean(r.later_date, 40);
+  const terms = [date && `date ${date}`, r.later_qty && `quantity ${r.later_qty}`].filter(Boolean).join(', ');
+  return {
+    buyer: `Iskaparate: Confirmed! You accepted the new offer for order #${r.order_number} (${money(r.total)}). We will text you how to pay with GCash, Maya or InstaPay.`,
+    vendor: `Iskaparate: The buyer ACCEPTED your offer for order #${r.order_number}: ${terms}. Please prepare it.`
+  };
+}
+
+// "A", "D" (buyer declines an offer), "N 4822", "L Dec 15", "L QTY 1", "L 4822 Sunday qty 2"
 // → { code, orderNumber, laterDate, laterQty }. Anything else → code null.
 export function parseReply(text) {
   const none = { code: null, orderNumber: null, laterDate: null, laterQty: null };
-  const m = String(text || '').trim().match(/^([aln])(?![a-z])[\s#.,:\-]*([\s\S]*)$/i);
+  const m = String(text || '').trim().match(/^([alnd])(?![a-z])[\s#.,:\-]*([\s\S]*)$/i);
   if (!m) return none;
   const code = m[1].toUpperCase();
   let rest = m[2].trim();
