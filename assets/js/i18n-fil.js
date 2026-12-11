@@ -920,6 +920,18 @@
     ['Subscribe on YouTube', 'Mag-subscribe sa YouTube'],
     ['Iskaparate on YouTube', 'Iskaparate sa YouTube']
   ]);
+  add([
+    ['Chat with us', 'Makipag-chat sa amin'],
+    ['Chat with Iskaparate', 'Makipag-chat sa Iskaparate'],
+    ['@Type your message', 'I-type ang mensahe mo'],
+    ['@Your message', 'Ang mensahe mo'],
+    ['@Close chat', 'Isara ang chat'],
+    ['Iskaparate team', 'Team ng Iskaparate'],
+    ['Hi! How can we help you today?', 'Kumusta! Paano ka namin matutulungan ngayon?'],
+    ['Thanks! We’ll reply here soon.', 'Salamat! Sasagot kami rito sa lalong madaling panahon.'],
+    ['Sorry, that didn’t send. Please check your internet and try again.', 'Paumanhin, hindi naipadala. Pakisuri ang internet mo at subukan ulit.'],
+    ['You’re sending messages very fast. Please wait a minute.', 'Napakabilis ng pagpapadala mo ng mensahe. Maghintay muna ng isang minuto.']
+  ]);
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

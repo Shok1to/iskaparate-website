@@ -134,7 +134,7 @@
   function trAttrs(el) {
     for (const a of I18N_ATTRS) {
       const raw = el.getAttribute(a); if (!raw || !/[a-z]/i.test(raw)) continue;
-      const t = lookup('@' + normText(raw)) ?? lookup(normText(raw)); if (t == null) continue;
+      const t = lookup('@' + normText(raw)) ?? lookup(normText(raw)); if (t == null || t === raw) continue; // never rewrite an attribute with the same value: that re-triggers the observer forever
       const rec = changed.get(el) || {}; rec.attrs = rec.attrs || {};
       if (!(a in rec.attrs)) rec.attrs[a] = raw; changed.set(el, rec); el.setAttribute(a, t);
     }
@@ -260,6 +260,15 @@
 </div></footer>`;
   }
 
+  // The chat box appears only when the server says chat is switched on
+  function loadChat() {
+    if (/\/(demo|chat-demo)(\.html)?\/?$/.test(location.pathname)) return;
+    fetch('/api/chat').then((r) => (r.ok ? r.json() : null)).then((d) => {
+      if (!d || !d.enabled) return;
+      const s = document.createElement('script'); s.src = 'assets/js/chat.js'; document.body.appendChild(s);
+    }).catch(() => { /* no server here (for example a local preview): no chat box */ });
+  }
+
   function updateCartCount() { document.querySelectorAll('.cart-count').forEach((el) => { el.textContent = cart.count(); }); }
 
   /* ---------- Sending forms to Supabase ---------- */
@@ -338,6 +347,7 @@
 
     updateCartCount();
     applyLang();
+    loadChat();
   });
 
   window.ISK = { submitForm, missingFil, catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
