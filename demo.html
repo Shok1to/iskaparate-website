@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>SMS ordering demo — Iskaparate.ph</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<style>
+  .demo { max-width: 860px; margin: 0 auto; padding: 24px 16px 48px; }
+  .demo-top { text-align: center; }
+  .phones { display: flex; flex-wrap: wrap; justify-content: center; gap: 28px; }
+  .phone-col { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 320px; max-width: 100%; }
+  .phone { width: 100%; height: 560px; border: 10px solid #2b2a2c; border-radius: 40px; background: #fff; display: flex; flex-direction: column; overflow: hidden; }
+  .phone-head { padding: 14px 16px 10px; text-align: center; font-weight: 700; border-bottom: 1px solid #e5e2da; }
+  .screen { flex: 1; overflow-y: auto; padding: 14px; display: flex; flex-direction: column; gap: 10px; background: #fafaf8; }
+  .sms { max-width: 85%; padding: 10px 13px; border-radius: 16px; font-size: 14px; line-height: 1.45; white-space: pre-line; animation: pop .25s ease-out; }
+  .sms-in { align-self: flex-start; background: #e9e8e4; border-bottom-left-radius: 4px; }
+  .sms-out { align-self: flex-end; background: #D9AA27; border-bottom-right-radius: 4px; font-weight: 700; }
+  .idle { margin: auto; text-align: center; color: #77756f; font-size: 14px; }
+  .replies { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; border-top: 1px solid #e5e2da; }
+  .replies button { min-height: 52px; border-radius: 12px; border: 2px solid #414042; background: #fff; color: #414042; font: inherit; font-size: 12px; cursor: pointer; }
+  .replies button b { display: block; font-size: 19px; }
+  .replies button:disabled { opacity: .35; cursor: default; }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
+  @media (prefers-reduced-motion: reduce) { .sms { animation: none; } }
+</style>
+</head>
+<body>
+<main class="demo stack" style="--g:22px">
+  <div class="demo-top stack" style="--g:10px;align-items:center">
+    <a href="/"><img src="assets/logo-iskaparate.png" alt="Iskaparate home" width="160" height="50" class="brand-logo"></a>
+    <h1 class="h2">How ordering by text works</h1>
+    <p class="muted">A demo: no real texts are sent.</p>
+    <div class="row" style="--g:10px;justify-content:center">
+      <button type="button" class="btn btn-primary" id="send">Send a sample order</button>
+      <button type="button" class="btn btn-outline" id="reset">Start over</button>
+    </div>
+    <p class="bold" id="step" role="status"></p>
+  </div>
+
+  <div class="phones">
+    <section class="phone-col" aria-label="Customer’s phone">
+      <h2 style="font-size:18px">Customer’s phone</h2>
+      <div class="phone">
+        <div class="phone-head">Iskaparate</div>
+        <div class="screen" id="buyer" aria-live="polite" translate="no"></div>
+      </div>
+    </section>
+    <section class="phone-col" aria-label="Vendor’s phone">
+      <h2 style="font-size:18px">Vendor’s phone (Aling Rosa)</h2>
+      <div class="phone">
+        <div class="phone-head">Iskaparate</div>
+        <div class="screen" id="vendor" aria-live="polite" translate="no"></div>
+        <div class="replies">
+          <button type="button" data-reply="A" disabled><b>A</b>Accept</button>
+          <button type="button" data-reply="L" disabled><b>L</b>Later</button>
+          <button type="button" data-reply="N" disabled><b>N</b>No</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<script>
+(function () {
+  const $ = (id) => document.getElementById(id);
+  const buttons = [...document.querySelectorAll('[data-reply]')];
+  let timers = [];
+  let number = 4821;
+
+  // Same wording as the real texts in api/_sms.mjs
+  const orderText = () => `Iskaparate order #${number}\n2x Ube halaya, 500 g\nTotal PHP 660 incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later\nReply N = No\nPlease answer within 2 hours.`;
+  const buyerText = {
+    A: () => `Iskaparate: Confirmed! Kusina ni Aling Rosa accepted your order #${number} (PHP 660). We will text you how to pay with GCash, Maya or InstaPay.`,
+    L: () => `Iskaparate: Order Later. Kusina ni Aling Rosa can take your order #${number}, but at a later time. We will contact you about the new date. Nothing has been charged.`,
+    N: () => `Iskaparate: Decline Order. Sorry, Kusina ni Aling Rosa can't take your order #${number}. Nothing has been charged.`
+  };
+  const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' };
+
+  function add(phone, text, out) {
+    const idle = $(phone).querySelector('.idle'); if (idle) idle.remove();
+    const d = document.createElement('div');
+    d.className = 'sms ' + (out ? 'sms-out' : 'sms-in'); d.textContent = text;
+    $(phone).appendChild(d); $(phone).scrollTop = $(phone).scrollHeight;
+  }
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const step = (text) => { $('step').textContent = text; };
+  const canReply = (yes) => buttons.forEach((b) => { b.disabled = !yes; });
+
+  function reset() {
+    timers.forEach(clearTimeout); timers = [];
+    ['buyer', 'vendor'].forEach((p) => { $(p).innerHTML = '<p class="idle">No messages yet</p>'; });
+    canReply(false); $('send').disabled = false;
+    step('Step 1: send an order.');
+  }
+  $('send').addEventListener('click', () => {
+    number += 1; $('send').disabled = true;
+    step('Sending the order to the vendor…');
+    later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
+  });
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    const r = b.dataset.reply; canReply(false);
+    add('vendor', r, true);
+    step('Texting the customer…');
+    later(() => add('buyer', buyerText[r]()), 900);
+    later(() => { add('vendor', `Iskaparate: Got it. Order #${number}: ${said[r]}. We have texted the buyer.`); step('Done. The customer has the answer.'); $('send').disabled = false; }, 1600);
+  }));
+  $('reset').addEventListener('click', reset);
+  reset();
+})();
+</script>
+</body>
+</html>
