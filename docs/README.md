@@ -19,6 +19,7 @@ confirms it (by text message), and only then does the buyer pay.
 | [Ordering by text message](sms-ordering.md) | work on the SMS flow and its API |
 | [Automatic search](find-search.md) | set up the search behind "Can't find it?" |
 | [Website chat](chat.md) | set up the chat box answered from Messenger |
+| [Admin page](admin.md) | set up staff sign-in and use `/admin` |
 | [Customer demo](demo.md) | show the ordering process without sending texts |
 | [Status and known gaps](status.md) | see what is real, simulated or unfinished |
 

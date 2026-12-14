@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — Iskaparate.ph</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="assets/css/styles.css">
+<link rel="icon" href="assets/favicon.png" type="image/png">
+<style>
+  [hidden] { display: none !important; }
+  .adm { max-width: 1000px; margin: 0 auto; padding: 24px 16px 64px; }
+  .adm h1 { margin: 0 0 6px; }
+  .adm-signin { max-width: 440px; }
+  .adm-tabs .btn[aria-selected="true"] { background: var(--navy); color: var(--white); border-color: var(--navy); }
+  .adm-tools { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; }
+  .adm-item { background: var(--white); border: 1px solid var(--line); border-radius: 16px; padding: 18px; }
+  .adm-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; align-items: flex-start; }
+  .adm-head h2 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+  .adm-head .input { width: auto; min-width: 180px; }
+  .adm-dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px 18px; margin: 14px 0 0; }
+  .adm-dl dt { font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; color: var(--text-2); }
+  .adm-dl dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+  .adm-matches { margin: 14px 0 0; padding-left: 18px; font-size: 14px; }
+  .adm-matches li { margin-bottom: 6px; overflow-wrap: anywhere; }
+  .adm-msg { font-weight: 700; min-height: 1.4em; margin: 0; }
+  @media (max-width: 640px) { .adm-tools { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body class="ws">
+<header class="ws-header">
+  <div class="container">
+    <div class="row" style="--g:14px">
+      <a href="/"><img src="assets/logo-iskaparate.png" alt="Iskaparate home" class="brand-logo" style="height:40px"></a>
+      <span class="small" style="color:#D9D4CB">Admin · staff only</span>
+    </div>
+    <div class="row small" id="who" hidden>
+      <span id="who-name"></span>
+      <button type="button" class="btn btn-outline btn-sm" id="signout">Sign out</button>
+    </div>
+  </div>
+</header>
+
+<main class="adm stack" style="--g:18px">
+  <h1>Iskaparate admin</h1>
+  <p class="small" style="margin:0">Only approved staff can sign in. These are people’s private details: don’t share or publish them.</p>
+  <p class="adm-msg" id="msg" role="status"></p>
+
+  <section id="step-email" class="adm-signin">
+    <form id="email-form" class="stack">
+      <div class="field"><label for="email">Your email</label><input class="input" id="email" type="email" autocomplete="email" required></div>
+      <button class="btn btn-primary" type="submit">Email me a sign-in link</button>
+    </form>
+  </section>
+
+  <section id="step-code" class="adm-signin" hidden>
+    <form id="code-form" class="stack">
+      <p style="margin:0">Open the email and click the sign-in link. If the email shows a code, type it here instead.</p>
+      <div class="field"><label for="code">Code from the email</label><input class="input" id="code" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6,10}" maxlength="10" required></div>
+      <button class="btn btn-primary" type="submit">Sign in</button>
+      <button class="btn btn-link" type="button" id="back">Use a different email or send a new one</button>
+    </form>
+  </section>
+
+  <section id="panel" class="stack" style="--g:14px" hidden>
+    <div class="row adm-tabs" role="tablist" id="tabs"></div>
+    <div class="adm-tools">
+      <div class="field"><label for="search">Search</label><input class="input" id="search" type="search" placeholder="Name, mobile, city…"></div>
+      <div class="field"><label for="filter">Show</label><select class="input" id="filter"></select></div>
+    </div>
+    <div class="row">
+      <button type="button" class="btn btn-outline btn-sm" id="refresh">Refresh</button>
+      <button type="button" class="btn btn-outline btn-sm" id="csv">Download CSV</button>
+      <span class="small" id="count"></span>
+    </div>
+    <p class="small" style="margin:0">Changing a status only records it. It doesn’t message anyone or put a shop on the site.</p>
+    <div class="stack" id="list"></div>
+  </section>
+</main>
+
+<script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>
