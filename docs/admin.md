@@ -4,7 +4,7 @@ A private page where staff see vendor applications, buyer requests (with their s
 Academy sign-ups, change each one's status, search, filter and download a CSV. It signs people out
 after 15 minutes without activity.
 
-Files: `admin.html`, `assets/js/admin.js`. No new tables or server code.
+Files: `admin.html`, `assets/js/admin.js`, `assets/js/admin-products.js`. No new tables or server code.
 
 ## How access works
 
@@ -39,4 +39,18 @@ settings**. These menu names are from memory and may have moved.
 
 - Changing a status only records it. It sends no message and does not publish a shop.
 - Each list shows the newest 1000 records.
-- Adding products and handling orders are not part of this page yet.
+- Handling orders is not part of this page yet.
+
+## Products tab
+
+Staff can add, edit and hide products. It reads the `products`, `shops` and `categories` tables, so
+run `supabase/seed.sql` once if the list is empty, and `supabase/migrations/20261217000000_product_photos.sql`
+once to allow photo uploads.
+
+The public pages read the same tables (`loadCatalogue` in `assets/js/site.js`), so a saved change
+shows on the next page load. A product reaches buyers only when it is showing and its shop is `live`.
+If the database can't be reached, or returns no products, the pages show the built-in list in
+`site.js` instead. Sizes can be re-priced but not added.
+
+New products are not translated into Filipino. The home page's top pictures and the shop's story and
+reviews are still written into the pages.

@@ -12,6 +12,14 @@
   const $ = (id) => document.getElementById(id);
 
   const LISTS = {
+    products: {
+      label: 'Products',
+      table: 'products',
+      select: '*,product_sizes(code,label,price,is_default,sort)',
+      title: (r) => r.name,
+      statuses: { active: 'Showing', hidden: 'Hidden' },
+      fields: []
+    },
     vendors: {
       label: 'Vendor applications',
       table: 'vendor_applications',
@@ -40,6 +48,7 @@
 
   let session = null;
   let current = 'vendors';
+  // (the Products tab lives in admin-products.js)
   let rows = [];
   let email = '';
   let loadId = 0;
@@ -81,6 +90,7 @@
     loadId++;
     sessionStorage.removeItem(KEY);
     $('list').replaceChildren();
+    showEditor(null);
     $('code').value = '';
     $('search').value = '';
     show('email');
@@ -169,7 +179,13 @@
   function openList(name) {
     current = name;
     rows = [];
+    showEditor(null);
+    $('add').hidden = name !== 'products';
+    $('csv').hidden = name === 'products';
+    $('note-status').hidden = name === 'products';
+    $('note-products').hidden = name !== 'products';
     $('search').value = '';
+    $('search').placeholder = name === 'products' ? 'Product, shop, category…' : 'Name, mobile, city…';
     [...$('tabs').children].forEach((b) => b.setAttribute('aria-selected', String(b.dataset.list === name)));
     const filter = $('filter');
     filter.replaceChildren(el('option', { value: '' }, 'Everything'),
@@ -189,6 +205,7 @@
       if (res.status === 401) { signOut('Your sign-in has ended. Please sign in again.'); return; }
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
+      if (current === 'products') await products.prepare();
       if (id !== loadId) return;
       rows = data;
       render();
@@ -200,7 +217,7 @@
   }
 
   // Everything a person could search for in one record.
-  const haystack = (list, r) => [list.title(r), ...list.fields.map(([, f]) => (typeof f === 'function' ? f(r) : r[f])), r.mobile,
+  const haystack = (list, r) => [list.title(r), ...(current === 'products' ? products.searchText(r) : []), ...list.fields.map(([, f]) => (typeof f === 'function' ? f(r) : r[f])), r.mobile,
     ...(r.find_options || []).map((o) => o.description)].filter(Boolean).join(' ').toLowerCase();
 
   function visible() {
@@ -213,7 +230,7 @@
   function render() {
     const shown = visible();
     $('count').textContent = shown.length + ' of ' + rows.length + (rows.length === MAX_ROWS ? ' (newest ' + MAX_ROWS + ' only)' : '');
-    $('list').replaceChildren(...(shown.length ? shown.map(card) : [el('p', {}, rows.length ? 'Nothing matches.' : 'Nothing here yet.')]));
+    $('list').replaceChildren(...(shown.length ? shown.map(current === 'products' ? products.card : card) : [el('p', {}, rows.length ? 'Nothing matches.' : 'Nothing here yet.')]));
   }
 
   function card(r) {
@@ -275,6 +292,16 @@
     }
   }
 
+  /* ---------- products ---------- */
+
+  // The add / edit form takes the place of the list while it is open.
+  function showEditor(form) {
+    $('editor').replaceChildren(...(form ? [form] : []));
+    $('browse').hidden = !!form;
+  }
+
+  const products = window.ISK_ADMIN_PRODUCTS({ BASE, call, el, say, signOut, reload: () => load(), showEditor });
+
   /* ---------- CSV ---------- */
 
   function cell(value) {
@@ -322,6 +349,7 @@
   $('back').addEventListener('click', () => { show('email'); say(''); });
   $('signout').addEventListener('click', () => signOut('You’re signed out.'));
   $('refresh').addEventListener('click', load);
+  $('add').addEventListener('click', () => products.add());
   $('csv').addEventListener('click', downloadCsv);
   $('search').addEventListener('input', render);
   $('filter').addEventListener('change', render);

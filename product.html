@@ -72,12 +72,17 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
-(function () {
+ISK.ready.then(function () {
   const { byId, shops, fmt, esc, cart, toast } = ISK;
   const params = new URLSearchParams(location.search);
-  const p = byId(params.get('id')) || byId('ube');
+  const p = params.get('id') ? byId(params.get('id')) : ISK.products[0];
+  if (!p) {
+    document.querySelector('main').innerHTML = '<div class="card stack" style="--g:14px;align-items:flex-start;padding:32px"><h1 class="h3">This item isn’t available</h1><p class="muted">It may have been taken down.</p><a class="btn btn-primary" href="/#featured">See what’s for sale</a></div>';
+    return;
+  }
   const shop = shops[p.shop];
   const catNames = { food: 'Food and pasalubong', crafts: 'Crafts and weaves', services: 'Services', wholesale: 'Wholesale', bundle: 'Curated bundles', home: 'Home and household' };
   const state = {
@@ -88,13 +93,14 @@
   document.title = p.name + ' — ' + shop.name + ' — Iskaparate.ph';
 
   document.getElementById('crumbs').innerHTML =
-    `<a href="/">Home</a><span aria-hidden="true">/</span><a href="/?cat=${p.cat}#featured">${catNames[p.cat] || 'Products'}</a><span aria-hidden="true">/</span>` +
+    `<a href="/">Home</a><span aria-hidden="true">/</span><a href="/?cat=${encodeURIComponent(p.cat)}#featured">${catNames[p.cat] || 'Products'}</a><span aria-hidden="true">/</span>` +
     (p.shop === 'rosa' ? `<a href="shop">${esc(shop.name)}</a>` : `<span>${esc(shop.name)}</span>`);
   document.getElementById('name').textContent = p.name;
   const sl = document.getElementById('shop-link');
   sl.textContent = shop.name + (p.shop === 'rosa' ? ' · 4.9 from 128 reviews' : '');
   if (p.shop !== 'rosa') { sl.removeAttribute('href'); sl.style.color = 'var(--text-2)'; }
-  document.getElementById('badge').textContent = p.type === 'mto' ? 'Made to order · ' + p.lead : p.type === 'service' ? 'Service · ' + p.lead : p.bundle ? 'Curated bundle · ' + p.lead : 'In stock · ' + p.lead;
+  const kindLabel = p.type === 'mto' ? 'Made to order' : p.type === 'service' ? 'Service' : p.bundle ? 'Curated bundle' : 'In stock';
+  document.getElementById('badge').textContent = p.lead ? kindLabel + ' · ' + p.lead : kindLabel;
 
   const mainPhoto = document.getElementById('main-photo');
   if (p.img) { mainPhoto.src = p.img; mainPhoto.alt = p.name; } else mainPhoto.remove();
@@ -123,7 +129,7 @@
     document.getElementById('add').textContent = 'Add to cart · ' + fmt(unit() * state.qty);
     if (p.sizes) {
       document.getElementById('size-set').hidden = false;
-      document.getElementById('sizes').innerHTML = p.sizes.map((s) => `<button type="button" class="chip chip-sq" data-id="${s.id}" aria-pressed="${s.id === state.size}">${s.label} · ${fmt(s.price)}</button>`).join('');
+      document.getElementById('sizes').innerHTML = p.sizes.map((s) => `<button type="button" class="chip chip-sq" data-id="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)} · ${fmt(s.price)}</button>`).join('');
     }
     document.getElementById('held-title').textContent = p.type === 'service' ? 'Your payment is held until the job is done' : 'Your payment is held until delivery';
     document.getElementById('held-text').textContent = p.type === 'service'
@@ -143,7 +149,7 @@
     setTimeout(() => { location.href = 'cart'; }, 600);
   });
   render();
-})();
+});
 </script>
 </body>
 </html>

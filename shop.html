@@ -96,24 +96,28 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
-(function () {
-  const { byId, productCard, fmt, esc, toast, ube1kg } = ISK;
-  const items = [
-    { p: byId('ube'), size: '500', name: 'Ube halaya, 500 g jar', note: 'Ready in 2 days', price: 280, tag: 'Made to order', kind: 'mto' },
-    { p: byId('ube'), ...ube1kg },
-    { p: byId('flan'), note: 'Ready in 1 day', tag: 'Made to order', kind: 'mto' },
-    { p: byId('adobo'), note: 'Serves 10 to 12 · 2 days notice', tag: 'Party tray', kind: 'tray' },
-    { p: byId('pancit'), note: 'Serves 10 to 12 · 2 days notice', tag: 'Party tray', kind: 'tray' },
-    { p: byId('ube-case'), note: 'For approved resellers', tag: 'Wholesale', kind: 'wholesale' }
-  ];
+ISK.ready.then(function () {
+  const { products, productCard, fmt, esc, toast } = ISK;
+  // One card per product of this shop. Ube halaya also gets its own card for the 1 kg tub.
+  const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
+  const items = [];
+  products.filter((p) => p.shop === 'rosa').forEach((p) => {
+    const card = { p, name: p.name, note: cap(p.lead || ''), tag: p.shopTag || p.tag.split(' · ')[0], kind: p.kind || 'mto', price: p.price };
+    const size = p.sizes && p.sizes.find((x) => x.id === p.defaultSize);
+    if (size) Object.assign(card, { size: size.id, price: size.price, name: p.name + ', ' + size.label + (p.id === 'ube' ? ' jar' : '') });
+    items.push(card);
+    const tub = p.id === 'ube' && p.sizes && p.sizes.find((x) => x.id === '1000');
+    if (tub && p.defaultSize !== '1000') items.push({ ...card, size: tub.id, price: tub.price, name: p.name + ', ' + tub.label + ' tub' });
+  });
   const chips = [{ id: 'all', label: 'All' }, { id: 'mto', label: 'Made to order' }, { id: 'tray', label: 'Party trays' }, { id: 'wholesale', label: 'Wholesale' }];
   let filter = 'all';
   function render() {
     document.getElementById('chips').innerHTML = chips.map((c) => `<button type="button" class="chip" data-id="${c.id}" aria-pressed="${c.id === filter}">${c.label}</button>`).join('');
     const vis = filter === 'all' ? items : items.filter((i) => i.kind === filter);
-    document.getElementById('shop-grid').innerHTML = vis.map((i) => productCard(i.p, { name: i.name || i.p.name, sub: i.note, tag: i.tag, price: fmt(i.price || i.p.price), size: i.size })).join('');
+    document.getElementById('shop-grid').innerHTML = vis.map((i) => productCard(i.p, { name: i.name, sub: i.note || undefined, tag: i.tag, price: fmt(i.price), size: i.size })).join('');
   }
   document.getElementById('chips').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { filter = b.dataset.id; render(); } });
   render();
@@ -143,7 +147,7 @@
     if (en.isIntersecting) tabs.forEach((t) => t.classList.toggle('on', t.getAttribute('href') === '#' + en.target.id));
   }), { rootMargin: '-45% 0px -50% 0px' });
   ['products', 'story', 'delivery', 'reviews'].forEach((id) => io.observe(document.getElementById(id)));
-})();
+});
 </script>
 </body>
 </html>

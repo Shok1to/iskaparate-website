@@ -26,6 +26,13 @@
   .adm-dl dd { margin: 2px 0 0; overflow-wrap: anywhere; }
   .adm-matches { margin: 14px 0 0; padding-left: 18px; font-size: 14px; }
   .adm-matches li { margin-bottom: 6px; overflow-wrap: anywhere; }
+  .adm-product { display: flex; gap: 16px; align-items: flex-start; }
+  .adm-product img, .adm-nophoto { width: 96px; height: 96px; border-radius: 12px; object-fit: cover; flex: none; }
+  .adm-nophoto { display: flex; align-items: center; justify-content: center; background: var(--bg-2); font-size: 12px; color: var(--text-2); }
+  .adm-product-body { min-width: 0; flex: 1; }
+  .adm-product-body h2 { font-size: 18px; margin: 0; overflow-wrap: anywhere; }
+  .adm-product-body p { margin: 4px 0; }
+  #editor textarea.input { padding: 10px 12px; }
   .adm-msg { font-weight: 700; min-height: 1.4em; margin: 0; }
   @media (max-width: 640px) { .adm-tools { grid-template-columns: 1fr; } }
 </style>
@@ -67,21 +74,27 @@
 
   <section id="panel" class="stack" style="--g:14px" hidden>
     <div class="row adm-tabs" role="tablist" id="tabs"></div>
+    <div id="editor"></div>
+    <div class="stack" id="browse" style="--g:14px">
     <div class="adm-tools">
       <div class="field"><label for="search">Search</label><input class="input" id="search" type="search" placeholder="Name, mobile, city…"></div>
       <div class="field"><label for="filter">Show</label><select class="input" id="filter"></select></div>
     </div>
     <div class="row">
+      <button type="button" class="btn btn-primary btn-sm" id="add" hidden>Add product</button>
       <button type="button" class="btn btn-outline btn-sm" id="refresh">Refresh</button>
       <button type="button" class="btn btn-outline btn-sm" id="csv">Download CSV</button>
       <span class="small" id="count"></span>
     </div>
-    <p class="small" style="margin:0">Changing a status only records it. It doesn’t message anyone or put a shop on the site.</p>
+    <p class="note note-warm small" style="margin:0" id="note-products" hidden><b>Changes show on the website as soon as you save.</b> Buyers see a product only if it is showing and its shop is live.</p>
+    <p class="small" style="margin:0" id="note-status">Changing a status only records it. It doesn’t message anyone or put a shop on the site.</p>
     <div class="stack" id="list"></div>
+    </div>
   </section>
 </main>
 
 <script src="assets/js/supabase-config.js"></script>
+<script src="assets/js/admin-products.js"></script>
 <script src="assets/js/admin.js"></script>
 </body>
 </html>

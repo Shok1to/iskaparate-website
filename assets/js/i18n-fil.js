@@ -932,6 +932,8 @@
     ['Sorry, that didn’t send. Please check your internet and try again.', 'Paumanhin, hindi naipadala. Pakisuri ang internet mo at subukan ulit.'],
     ['You’re sending messages very fast. Please wait a minute.', 'Napakabilis ng pagpapadala mo ng mensahe. Maghintay muna ng isang minuto.']
   ]);
+  add([['This item isn’t available', 'Wala na ang item na ito'], ['It may have been taken down.', 'Maaaring inalis na ito.'], ['See what’s for sale', 'Tingnan ang mga paninda']]);
+
   add([['Accepted', 'Tinanggap'], ['Declined', 'Tinanggihan'], ['Passport', 'Pasaporte'], ['Postal ID', 'Postal ID'], ['PWD ID', 'PWD ID'], ['UMID / SSS / GSIS ID', 'UMID / SSS / GSIS ID'], ['PhilSys national ID', 'PhilSys national ID'], ['Cart', 'Cart']]);
   P.push([/^(.+) — (.+) — Iskaparate\.ph$/, (m, a, b) => `${T(a)} — ${b} — Iskaparate.ph`]);
 

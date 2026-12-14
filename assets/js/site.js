@@ -5,7 +5,9 @@
   const fmt = (n) => '₱' + Number(n).toLocaleString('en-US');
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
-  /* ---------- Catalogue (sample data from the prototype) ---------- */
+  /* ---------- Catalogue ----------
+     Read from the database (see loadCatalogue below). This built-in copy is what shows if the
+     database can't be reached or has no products yet. */
   // deliver: 'seller' = the vendor delivers herself in her area; 'courier' = booked courier
   const shops = {
     rosa: { name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', deliver: 'seller', deliverNote: 'Aling Rosa delivers herself within Quezon City and nearby cities', fee: 100, url: 'shop' }
@@ -26,9 +28,6 @@
     { id: 'ube-case', img: 'assets/img/ube-case.jpg', name: 'Ube halaya, case of 12 jars', shop: 'rosa', cat: 'wholesale', type: 'mto', price: 3000, tag: 'Wholesale', lead: 'for approved resellers', kind: 'wholesale', hideHome: true,
       desc: 'Twelve 500 g jars of ube halaya for approved resellers.', ingredients: 'Ube, condensed milk, evaporated milk, butter, sugar.', allergens: 'Contains milk.' }
   ];
-  // Shop-page notes and kinds for Aling Rosa's items
-  const ube1kg = { id: 'ube', size: '1000', name: 'Ube halaya, 1 kg tub', note: 'Ready in 2 days', price: 520, tag: 'Made to order', kind: 'mto' };
-
   const byId = (id) => products.find((p) => p.id === id);
 
   /* ---------- Cart (localStorage) ---------- */
@@ -314,7 +313,7 @@
     opts = opts || {};
     const href = 'product?id=' + encodeURIComponent(p.id) + (opts.size ? '&size=' + opts.size : '');
     return `<a class="pcard" href="${href}">
-  <div class="ph">${p.img ? `<img src="${p.img}" alt="${esc(opts.name || p.cardName || p.name)}" loading="lazy">` : ''}<span class="ph-tag">${esc(opts.tag || p.tag)}</span></div>
+  <div class="ph">${p.img ? `<img src="${esc(p.img)}" alt="${esc(opts.name || p.cardName || p.name)}" loading="lazy">` : ''}<span class="ph-tag">${esc(opts.tag || p.tag)}</span></div>
   <div class="pcard-body">
     ${catLabel(p.cat)}
     <span class="pcard-name">${esc(opts.name || p.cardName || p.name)}</span>
@@ -322,6 +321,60 @@
     <span class="price" style="margin-top:4px">${esc(opts.price || p.priceText || fmt(p.price))}</span>
   </div>
 </a>`;
+  }
+
+  /* ---------- Products from the database ---------- */
+  // Staff manage products on /admin. The database only returns ones that are showing, in a live shop.
+  const DEFAULT_TAG = { made_to_order: 'Made to order', in_stock: 'In stock', service: 'Service' };
+  // These end up inside the page's HTML, so anything unexpected is dropped.
+  const SAFE_ID = /^[\w.-]+$/;
+  const SAFE_IMAGE = /^(assets\/img\/[\w.-]+|https:\/\/[^\s"'<>]+)$/;
+
+  // Photos uploaded from the Admin page live in our own database's storage.
+  const ownPhoto = (path) => path.startsWith(String((window.ISK_SUPABASE || {}).url).replace(/\/+$/, '') + '/storage/') && !/[\s"'<>]/.test(path);
+
+  function fromRow(r, built) {
+    const sizes = (r.product_sizes || []).filter((s) => SAFE_ID.test(s.code)).sort((a, b) => a.sort - b.sort)
+      .map((s) => ({ id: s.code, label: s.label, price: Number(s.price), main: s.is_default }));
+    const tag = r.tag || DEFAULT_TAG[r.kind] || '';
+    return {
+      id: r.id, img: SAFE_IMAGE.test(r.image_path || '') || ownPhoto(r.image_path || '') ? r.image_path : '', name: r.name, cardName: r.card_name || undefined,
+      shop: r.shop_id, cat: SAFE_ID.test(r.category_id) ? r.category_id : 'home', type: r.kind === 'made_to_order' ? 'mto' : r.kind,
+      price: Number(r.price), priceText: r.price_is_from ? 'From ' + fmt(r.price) : undefined,
+      tag, lead: r.lead_text || '', desc: r.description || '', ingredients: r.ingredients || '', allergens: r.allergens || '',
+      sizes: sizes.length ? sizes : undefined, defaultSize: sizes.length ? (sizes.find((s) => s.main) || sizes[0]).id : undefined,
+      bundle: !!r.is_bundle, hideHome: !r.show_on_home,
+      kind: r.category_id === 'wholesale' ? 'wholesale' : (built && built.kind) || (/tray/i.test(tag) ? 'tray' : 'mto'),
+      shopTag: built && built.shopTag, resale: built && built.resale
+    };
+  }
+
+  function useCatalogue(rows, shopRows) {
+    if (!rows.length) return;
+    shopRows.filter((s) => SAFE_ID.test(s.id)).forEach((s) => {
+      shops[s.id] = { name: s.name, short: s.short_name || undefined, area: s.area, deliver: s.delivery_mode, deliverNote: s.delivery_note || '', fee: Number(s.delivery_fee), url: s.id === 'rosa' ? 'shop' : undefined };
+    });
+    const builtIn = products.map((p) => p.id);
+    const place = (id) => (builtIn.indexOf(id) + 1) || builtIn.length + 1; // known items keep their order, new ones follow
+    const next = rows.filter((r) => SAFE_ID.test(r.id) && shops[r.shop_id])
+      .sort((a, b) => place(a.id) - place(b.id))
+      .map((r) => fromRow(r, byId(r.id)));
+    products.splice(0, products.length, ...next);
+  }
+
+  function loadCatalogue() {
+    const cfg = window.ISK_SUPABASE || {};
+    if (!cfg.url || !cfg.anonKey) return Promise.resolve();
+    const stop = new AbortController();
+    const timer = setTimeout(() => stop.abort(), 4000);
+    const get = (path) => fetch(cfg.url.replace(/\/+$/, '') + '/rest/v1/' + path, {
+      headers: Object.assign({ apikey: cfg.anonKey }, /^eyJ/.test(cfg.anonKey) ? { Authorization: 'Bearer ' + cfg.anonKey } : {}),
+      signal: stop.signal, cache: 'no-store'
+    }).then((r) => { if (!r.ok) throw new Error(r.status); return r.json(); });
+    return Promise.all([get('products?select=*,product_sizes(code,label,price,is_default,sort)&order=created_at'), get('shops?select=*')])
+      .then(([rows, shopRows]) => useCatalogue(rows, shopRows))
+      .catch((e) => console.warn('Showing the built-in product list', e))
+      .finally(() => clearTimeout(timer));
   }
 
   /* ---------- Boot ---------- */
@@ -350,5 +403,8 @@
     loadChat();
   });
 
-  window.ISK = { submitForm, missingFil, catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang, ube1kg };
+  // Pages that show products wait for this before drawing them.
+  const ready = loadCatalogue().then(updateCartCount);
+
+  window.ISK = { ready, submitForm, missingFil, catLabel, CAT_GROUP, fmt, esc, shops, products, byId, cart, store, toast, productCard, applyLang };
 })();

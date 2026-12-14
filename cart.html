@@ -53,9 +53,10 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
-(function () {
+ISK.ready.then(function () {
   const { cart, fmt, esc } = ISK;
   const groupsEl = document.getElementById('groups');
 
@@ -70,10 +71,10 @@
       const badge = '<span class="pill pill-cream">Seller confirms before you pay</span>';
       const lines = g.lines.map((l) => `
         <div class="row" style="padding:18px 20px;--g:16px">
-          <div class="ph" style="width:88px;height:88px;border-radius:12px;flex:none">${l.product.img ? `<img src="${l.product.img}" alt="">` : ''}</div>
+          <div class="ph" style="width:88px;height:88px;border-radius:12px;flex:none">${l.product.img ? `<img src="${esc(l.product.img)}" alt="">` : ''}</div>
           <div class="stack" style="flex:1 1 200px;--g:4px">
             <a href="product?id=${l.product.id}${l.size ? '&size=' + l.size : ''}" style="font-weight:600;font-size:16px;text-decoration:none">${esc(l.name)}</a>
-            <span class="small muted">${fmt(l.unit)} each · ${esc(l.product.lead)}</span>
+            <span class="small muted">${fmt(l.unit)} each${l.product.lead ? ' · ' + esc(l.product.lead) : ''}</span>
             <button type="button" class="small" style="align-self:flex-start;padding:0;min-height:28px;background:none;border:0;color:var(--text-2);cursor:pointer;text-decoration:underline" data-remove="${l.key}">Remove</button>
           </div>
           <div class="qty sm" role="group" aria-label="Quantity of ${esc(l.name)}">
@@ -167,7 +168,7 @@
     }
   });
   render();
-})();
+});
 </script>
 </body>
 </html>

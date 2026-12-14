@@ -143,9 +143,10 @@
 <div id="site-footer"></div>
 
 <script src="assets/js/i18n-fil.js"></script>
+<script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/site.js"></script>
 <script>
-(function () {
+ISK.ready.then(function () {
   const { products, productCard, esc, fmt, catLabel, CAT_GROUP } = ISK;
   const cats = [
     { id: 'food', img: 'cat-food', name: 'Food and pasalubong', note: 'Home kitchens, sweets, preserves and party trays' },
@@ -187,7 +188,11 @@
   }
   grid.innerHTML = list.map((p) => productCard(p)).join('');
 
-})();
+  // The page grew after the browser jumped to #featured and the like, so jump again.
+  const target = location.hash && document.getElementById(location.hash.slice(1));
+  if (target) target.scrollIntoView();
+
+});
 </script>
 </body>
 </html>
