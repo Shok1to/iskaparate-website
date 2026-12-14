@@ -20,6 +20,14 @@
       statuses: { active: 'Showing', hidden: 'Hidden' },
       fields: []
     },
+    orders: {
+      label: 'Orders',
+      table: 'staff_orders',
+      select: '*',
+      title: (r) => '#' + r.number + ' · ' + r.item,
+      statuses: { agreed: 'Agreed', paid: 'Paid', delivered: 'Delivered', cancelled: 'Cancelled' },
+      fields: [['Buyer', 'buyer_name'], ['Mobile', (r) => phone(r.mobile)], ['Item price', (r) => orders.peso(r.item_price)], ['Our fee', (r) => orders.peso(r.fee) + ' (' + Number(r.fee_percent) + '%)'], ['Delivery', (r) => orders.peso(r.delivery_fee)], ['Buyer pays', (r) => orders.peso(r.total)], ['Came from', (r) => orders.SOURCES[r.source]], ['Note', 'note'], ['Recorded', (r) => when(r.created_at)]]
+    },
     vendors: {
       label: 'Vendor applications',
       table: 'vendor_applications',
@@ -52,6 +60,7 @@
   let rows = [];
   let email = '';
   let loadId = 0;
+  let loading = null;
 
   // Local format, so a spreadsheet keeps it as text.
   const phone = (m) => (m ? String(m).replace(/^(\d{3})(\d{3})(\d{4})$/, '0$1 $2 $3') : '');
@@ -206,9 +215,11 @@
     current = name;
     rows = [];
     showEditor(null);
-    $('add').hidden = name !== 'products';
+    $('add').hidden = name !== 'products' && name !== 'orders';
+    $('add').textContent = name === 'orders' ? 'Add order' : 'Add product';
+    $('orders-bar').hidden = name !== 'orders';
     $('csv').hidden = name === 'products';
-    $('note-status').hidden = name === 'products';
+    $('note-status').hidden = name === 'products' || name === 'orders';
     $('note-products').hidden = name !== 'products';
     $('search').value = '';
     $('search').placeholder = name === 'products' ? 'Product, shop, category…' : 'Name, mobile, city…';
@@ -216,7 +227,7 @@
     const filter = $('filter');
     filter.replaceChildren(el('option', { value: '' }, 'Everything'),
       ...Object.entries(LISTS[name].statuses).map(([v, t]) => el('option', { value: v }, t)));
-    load();
+    loading = load();
   }
 
   async function load() {
@@ -232,13 +243,16 @@
       if (!res.ok) throw new Error(res.status);
       const data = await res.json();
       if (current === 'products') await products.prepare();
+      if (current === 'orders') await orders.prepare();
       if (id !== loadId) return;
       rows = data;
       render();
     } catch (err) {
       if (id !== loadId) return;
       $('count').textContent = '';
-      say('Could not load the list. Press Refresh to try again.');
+      say(current === 'orders' && err.message === '404'
+        ? 'Orders aren’t set up in the database yet. Run the orders SQL file, then press Refresh.'
+        : 'Could not load the list. Press Refresh to try again.');
     }
   }
 
@@ -255,6 +269,7 @@
 
   function render() {
     const shown = visible();
+    if (current === 'orders') orders.summary(rows);
     $('count').textContent = shown.length + ' of ' + rows.length + (rows.length === MAX_ROWS ? ' (newest ' + MAX_ROWS + ' only)' : '');
     $('list').replaceChildren(...(shown.length ? shown.map(current === 'products' ? products.card : card) : [el('p', {}, rows.length ? 'Nothing matches.' : 'Nothing here yet.')]));
   }
@@ -279,8 +294,28 @@
       dl.appendChild(box);
     });
     item.append(head, dl);
-    if (current === 'requests') item.appendChild(matches(r.find_options || []));
+    if (current === 'requests') {
+      item.appendChild(matches(r.find_options || []));
+      item.appendChild(orderFrom(r));
+    }
+    if (current === 'orders') {
+      const edit = el('button', { type: 'button', class: 'btn btn-outline btn-sm', style: 'margin-top:14px', 'aria-label': 'Edit order ' + r.number }, 'Edit');
+      edit.addEventListener('click', () => orders.edit(r));
+      item.appendChild(edit);
+    }
     return item;
+  }
+
+  // Starts an order with the buyer's details and, if there is one, the first priced match.
+  function orderFrom(r) {
+    const button = el('button', { type: 'button', class: 'btn btn-outline btn-sm', style: 'margin-top:14px', 'aria-label': 'Make an order for ' + r.wants }, 'Make an order');
+    button.addEventListener('click', async () => {
+      const first = [...(r.find_options || [])].sort((a, b) => String(a.label).localeCompare(String(b.label))).find((o) => o.price != null);
+      openList('orders');
+      await loading;
+      if (current === 'orders') orders.add({ source: 'find', find_request_id: r.id, mobile: r.mobile, item: r.wants, item_price: first ? first.price : '' });
+    });
+    return button;
   }
 
   function matches(options) {
@@ -309,6 +344,7 @@
       const changed = res.ok ? await res.json() : [];
       if (!changed.length) throw new Error(res.status);
       r.status = status;
+      if (current === 'orders') orders.summary(rows);
       say('Saved: ' + list.title(r) + ' is now “' + list.statuses[status] + '”.');
     } catch (err) {
       select.value = r.status;
@@ -327,6 +363,8 @@
   }
 
   const products = window.ISK_ADMIN_PRODUCTS({ BASE, call, el, say, signOut, reload: () => load(), showEditor });
+
+  const orders = window.ISK_ADMIN_ORDERS({ call, el, say, signOut, reload: () => load(), showEditor });
 
   /* ---------- CSV ---------- */
 
@@ -376,7 +414,7 @@
   $('back').addEventListener('click', () => { show('email'); say(''); });
   $('signout').addEventListener('click', () => signOut('You’re signed out.'));
   $('refresh').addEventListener('click', load);
-  $('add').addEventListener('click', () => products.add());
+  $('add').addEventListener('click', () => (current === 'orders' ? orders.add() : products.add()));
   $('csv').addEventListener('click', downloadCsv);
   $('search').addEventListener('input', render);
   $('filter').addEventListener('change', render);

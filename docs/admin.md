@@ -47,7 +47,14 @@ settings**. These menu names are from memory and may have moved.
 
 - Changing a status only records it. It sends no message and does not publish a shop.
 - Each list shows the newest 1000 records.
-- Handling orders is not part of this page yet.
+- Website checkout orders are not listed here.
+
+## Orders tab
+
+Staff record an order (from a buyer request or a chat) and move it through agreed → paid →
+delivered, or cancelled. Iskaparate's fee is a percentage added on top of the item price (10% to
+start); staff can change it, and each order keeps the rate it was recorded with. Run
+`supabase/migrations/20261218000000_staff_orders.sql` once.
 
 ## Products tab
 

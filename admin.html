@@ -82,6 +82,15 @@
       <div class="field"><label for="search">Search</label><input class="input" id="search" type="search" placeholder="Name, mobile, city…"></div>
       <div class="field"><label for="filter">Show</label><select class="input" id="filter"></select></div>
     </div>
+    <div class="stack adm-item" id="orders-bar" style="--g:10px" hidden>
+      <p style="margin:0;font-weight:700" id="fee-summary"></p>
+      <form class="row" id="fee-form" style="--g:10px">
+        <label for="fee-percent">Our fee (%)</label>
+        <input class="input" id="fee-percent" type="number" min="0" max="100" step="0.01" required style="width:110px">
+        <button type="submit" class="btn btn-outline btn-sm">Save fee</button>
+      </form>
+      <p class="small" style="margin:0">The fee is added on top of the item price. Changing it affects new orders only. Website checkout orders don’t appear here.</p>
+    </div>
     <div class="row">
       <button type="button" class="btn btn-primary btn-sm" id="add" hidden>Add product</button>
       <button type="button" class="btn btn-outline btn-sm" id="refresh">Refresh</button>
@@ -97,6 +106,7 @@
 
 <script src="assets/js/supabase-config.js"></script>
 <script src="assets/js/admin-products.js"></script>
+<script src="assets/js/admin-orders.js"></script>
 <script src="assets/js/admin.js"></script>
 </body>
 </html>
