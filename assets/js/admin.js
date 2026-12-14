@@ -1,5 +1,5 @@
 /* Iskaparate.ph admin page.
-   Staff sign in with an email from Supabase Auth: its link, or its code if the email has one. The page then reads with the
+   Staff sign in with their password (Supabase Auth), or with a link sent to their email. The page then reads with the
    signed-in person's own token, so the database rules decide what they can see: only people
    listed in the `staff` table get any rows. No secret key is used here.
    Everything shown was typed by the public, so it is only ever added as text, never as HTML. */
@@ -92,20 +92,46 @@
     $('list').replaceChildren();
     showEditor(null);
     $('code').value = '';
+    $('password').value = '';
     $('search').value = '';
     show('email');
     say(message);
   }
 
-  async function sendCode(e) {
+  // Sends no email, so Supabase's hourly email limit doesn't apply.
+  async function withPassword(e) {
     e.preventDefault();
     email = $('email').value.trim().toLowerCase();
+    const password = $('password').value;
+    if (!password) { say('Please type your password, or ask for a sign-in link instead.'); $('password').focus(); return; }
     const button = e.target.querySelector('[type=submit]');
+    button.disabled = true;
+    say('Signing in…');
+    try {
+      const res = await call('/auth/v1/token?grant_type=password', { method: 'POST', body: JSON.stringify({ email, password }) });
+      if (res.status === 429) { say('Too many tries. Please wait a few minutes and try again.'); return; }
+      if (res.status >= 500) { say('Sign-in isn’t working right now. Please try again later.'); return; }
+      if (!res.ok) { say('That email and password don’t match.'); return; }
+      const data = await res.json();
+      $('password').value = '';
+      await enter(data.access_token, data.user);
+    } catch (err) {
+      session = null;
+      say('Could not connect. Check your internet and try again.');
+    } finally {
+      button.disabled = false;
+    }
+  }
+
+  async function sendCode() {
+    if (!$('email').reportValidity()) return;
+    email = $('email').value.trim().toLowerCase();
+    const button = $('send-link');
     button.disabled = true;
     say('Sending…');
     try {
       const res = await call('/auth/v1/otp?redirect_to=' + encodeURIComponent(location.origin + '/admin'), { method: 'POST', body: JSON.stringify({ email, create_user: false }) });
-      if (res.status === 429) { say('Too many tries. Please wait a few minutes and try again.'); return; }
+      if (res.status === 429) { say('No more sign-in emails can be sent for now (there’s an hourly limit). Sign in with your password instead.'); return; }
       if (res.status >= 500) { say('The sign-in email could not be sent. Please try again later.'); return; }
       // Same message for unknown emails, so nobody can find out who is staff.
       show('code');
@@ -344,7 +370,8 @@
     b.addEventListener('click', () => openList(name));
     $('tabs').appendChild(b);
   });
-  $('email-form').addEventListener('submit', sendCode);
+  $('email-form').addEventListener('submit', withPassword);
+  $('send-link').addEventListener('click', sendCode);
   $('code-form').addEventListener('submit', verifyCode);
   $('back').addEventListener('click', () => { show('email'); say(''); });
   $('signout').addEventListener('click', () => signOut('You’re signed out.'));

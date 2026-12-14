@@ -8,8 +8,8 @@ Files: `admin.html`, `assets/js/admin.js`, `assets/js/admin-products.js`. No new
 
 ## How access works
 
-Staff sign in with an email from Supabase Auth: they click its link (or type its code, if the email
-has one). The page reads with that person's own
+Staff sign in with their email and password (Supabase Auth). They can ask for a sign-in link by
+email instead, but Supabase's built-in email sends only about two an hour. The page reads with that person's own
 token, so the database rules decide what comes back: only people listed in `public.staff` see
 anything. The page itself holds no secret.
 
@@ -27,6 +27,14 @@ anything. The page itself holds no secret.
    ```
 
 4. Open `/admin` and sign in.
+
+To set or change someone's password, run this in the SQL Editor, then delete the query so the
+password isn't kept there. Never put a real password in this repository or in a message.
+
+```sql
+update auth.users set encrypted_password = extensions.crypt('NEW-PASSWORD', extensions.gen_salt('bf'))
+where email = 'person@example.com';
+```
 
 To remove someone, delete their row from `public.staff` (and their user under Authentication).
 
