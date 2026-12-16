@@ -8,7 +8,7 @@
   const BASE = String(cfg.url || '').replace(/\/+$/, '');
   const IDLE_MS = 15 * 60 * 1000;
   const MAX_ROWS = 1000;
-  const KEY = 'isk-admin';
+  const KEY = window.ISK_DEMO ? 'isk-admin-demo' : 'isk-admin';
   const $ = (id) => document.getElementById(id);
 
   const LISTS = {
@@ -395,7 +395,7 @@
   /* ---------- start ---------- */
 
   function checkIdle() {
-    if (session && Date.now() - session.last > IDLE_MS) signOut('Signed out after 15 minutes without activity.');
+    if (!window.ISK_DEMO && session && Date.now() - session.last > IDLE_MS) signOut('Signed out after 15 minutes without activity.');
   }
 
   function activity() {

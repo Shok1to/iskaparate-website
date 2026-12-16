@@ -69,3 +69,7 @@ If the database can't be reached, or returns no products, the pages show the bui
 
 New products are not translated into Filipino. The home page's top pictures and the shop's story and
 reviews are still written into the pages.
+
+## Demo
+
+`admin-demo.html` (/admin-demo) is the same screens with made-up data and no sign-in. `assets/js/admin-demo.js` answers its requests in the browser; nothing reaches the database. It copies the HTML of `admin.html`, so change both together.

@@ -25,7 +25,7 @@ window.ISK_ADMIN_PRODUCTS = ({ BASE, call, el, say, signOut, reload, showEditor 
   const searchText = (r) => [r.name, r.description, r.tag, nameOf(shops, r.shop_id), nameOf(categories, r.category_id)];
 
   // Only our own pictures and https links are ever shown.
-  const safeImage = (path) => (/^(assets\/|https:\/\/)/.test(path || '') || (path || '').startsWith(BASE + '/') ? path : '');
+  const safeImage = (path) => (/^(assets\/|https:\/\/)/.test(path || '') || (path || '').startsWith(BASE + '/') || (window.ISK_DEMO && /^blob:/.test(path || '')) ? path : '');
 
   async function send(path, method, body) {
     const res = await call('/rest/v1/' + path, { method, headers: { Prefer: 'return=representation' }, body: JSON.stringify(body) });
