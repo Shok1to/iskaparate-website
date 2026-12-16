@@ -57,7 +57,7 @@
 
       <div class="card feature" style="padding:18px;gap:14px">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#414042" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg>
-        <div class="stack" style="--g:4px"><span class="bold" id="held-title">Your payment is held until it arrives</span><span class="small muted" style="line-height:1.5" id="held-text"></span></div>
+        <div class="stack" style="--g:4px"><span class="bold" id="held-title">Pay when it arrives</span><span class="small muted" style="line-height:1.5" id="held-text"></span></div>
       </div>
 
       <div class="row between note note-warm" style="--g:8px 16px;border-radius:16px" id="resale" hidden>
@@ -131,10 +131,10 @@ ISK.ready.then(function () {
       document.getElementById('size-set').hidden = false;
       document.getElementById('sizes').innerHTML = p.sizes.map((s) => `<button type="button" class="chip chip-sq" data-id="${s.id}" aria-pressed="${s.id === state.size}">${esc(s.label)} · ${fmt(s.price)}</button>`).join('');
     }
-    document.getElementById('held-title').textContent = p.type === 'service' ? 'Your payment is held until the job is done' : 'Your payment is held until delivery';
+    document.getElementById('held-title').textContent = p.type === 'service' ? 'Pay after the job is done' : 'Pay when it arrives';
     document.getElementById('held-text').textContent = p.type === 'service'
-      ? 'Iskaparate keeps it until you confirm the visit, then releases it to the seller after 3 days if there is no problem.'
-      : 'Iskaparate keeps it until you receive your order, then releases it to the seller after 3 days if there is no problem.';
+      ? 'Nothing to pay online. You pay in cash after the job is done.'
+      : 'Nothing to pay online. You pay in cash when your order arrives.';
   }
   document.getElementById('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) { state.size = b.dataset.id; render(); } });
   document.getElementById('less').addEventListener('click', () => { state.qty = Math.max(1, state.qty - 1); render(); });

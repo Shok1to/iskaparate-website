@@ -104,8 +104,8 @@ ISK.ready.then(function () {
     document.getElementById('go').textContent = groups.length > 1 ? 'Send request to sellers' : 'Send request to seller';
     const steps = [
       `${groups.length > 1 ? 'Each seller gets' : (groups[0].shop.short || 'The seller') + ' gets'} a text and confirms ${groups.length > 1 ? 'they' : 'they'} can fill your order. Most answer within 30 minutes.`,
-      'Only then do you pay, with GCash, Maya or InstaPay. Nothing is charged before the seller says yes.',
-      'Iskaparate holds your payment until your order is delivered.'
+      'Nothing is paid online. You pay in cash when your order arrives.',
+      'Check your order when it arrives, and tell us if something is wrong.'
     ];
     document.getElementById('how-it-works').innerHTML = steps.map((s) => `<li>${esc(s)}</li>`).join('');
   }

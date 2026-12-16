@@ -31,7 +31,7 @@
     <ol class="stack small" style="margin:0;padding-left:20px;--g:10px;line-height:1.55;font-size:16px;color:var(--text-2)">
       <li>We check Iskaparate’s own vendors first.</li>
       <li>If they don’t have it, our team checks other trusted online shops.</li>
-      <li>We text you the options and prices. You choose one and pay with GCash, Maya or InstaPay.</li>
+      <li>We text you the options and prices. You choose one and pay in cash when it arrives.</li>
       <li>We place the order for you and track it until it arrives.</li>
     </ol>
     <p class="xs muted">Prototype: answers come from sample data. In the real service, an Iskaparate team member reviews every request.</p>
@@ -155,7 +155,7 @@ ISK.ready.then(function () {
     } else if (step === 'choose' && !/option/i.test(text)) {
       step = 'want'; chat.lastChild.remove(); chat.querySelectorAll('.quick').forEach((q) => q.remove()); handle(text); return;
     } else if (step === 'choose') {
-      bot('Done. We’d now text you a payment request for GCash, Maya or InstaPay. Once you pay, we place the order and send you tracking updates. Anything else?'); step = 'want';
+      bot('Done. We’d now place the order and send you tracking updates. You pay in cash when it arrives. Anything else?'); step = 'want';
     }
   }
 

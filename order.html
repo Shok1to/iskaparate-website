@@ -21,7 +21,7 @@
 (function () {
   const { fmt, esc, store, toast } = ISK;
   const sample = {
-    id: '4821', total: 660, method: 'GCash', day: 'Mon 9 Dec', time: '10:02 am',
+    id: '4821', total: 660, day: 'Mon 9 Dec', time: '10:02 am',
     groups: [
       { shopId: 'rosa', name: 'Kusina ni Aling Rosa', short: 'Aling Rosa', area: 'Cubao, Quezon City', how: 'seller', date: 'Sat 14 Dec, afternoon', subtotal: 560, shipping: 100, lines: [{ name: 'Ube halaya, 500 g', qty: 2, total: 560 }] }
     ]
@@ -35,7 +35,7 @@
   }
 
   function render() {
-    root.innerHTML = `<div class="stack" style="--g:8px"><h1 class="h1">Order #${esc(order.id)}</h1><p class="muted">Paid ${fmt(order.total)} with ${esc(order.method)} on ${esc(order.day)} · ${order.groups.length} shop${order.groups.length === 1 ? '' : 's'}</p></div>` +
+    root.innerHTML = `<div class="stack" style="--g:8px"><h1 class="h1">Order #${esc(order.id)}</h1><p class="muted">Pay ${fmt(order.total)} in cash on delivery · ordered ${esc(order.day)} · ${order.groups.length} shop${order.groups.length === 1 ? '' : 's'}</p></div>` +
       order.groups.map((g) => {
         const bySeller = g.how === 'seller';
         const when = g.date || 'Expected in 3 to 5 days';
@@ -43,14 +43,12 @@
         const steps = [
           ['Request sent', order.day + ', ' + order.time],
           ['Confirmed by ' + seller(g), order.day],
-          ['Paid with ' + order.method, order.day],
           ['Being prepared', g.date ? 'Before ' + g.date : 'Within 1 to 2 days'],
           [bySeller ? 'Out for delivery with ' + seller(g) : 'With the courier', when],
-          ['Delivered', 'Tap “I received it”'],
-          ['Return window', '3 days after delivery'],
-          ['Seller paid', 'After the return window']
+          ['Delivered', 'Pay cash, then tap “I received it”'],
+          ['Return window', '3 days after delivery']
         ];
-        const current = got ? 6 : 4;
+        const current = got ? 5 : 3;
         const status = got ? 'In return window' : steps[current][0];
         const items = g.lines.map((l) => `${esc(l.name)} × ${l.qty}`).join(', ');
         const money = fmt(g.subtotal) + (g.shipping ? ' + ' + fmt(g.shipping) + ' delivery' : '');
@@ -65,7 +63,7 @@
               ${got ? '<span class="pill pill-green">Received · return window open</span>' : `<button type="button" class="btn btn-primary btn-sm" data-got="${g.shopId}">I received it</button>`}
               <button type="button" class="btn btn-link" style="background:none" data-report="1">Report a problem</button>
             </div>
-            <div class="note note-grey small" style="line-height:1.55"><strong>Your ${fmt(g.subtotal)} is protected.</strong> If something is wrong, report it within 3 days of delivery and the payment stays on hold until Iskaparate Support decides.</div>
+            <div class="note note-grey small" style="line-height:1.55"><strong>Check your order.</strong> If something is wrong, report it within 3 days of delivery.</div>
           </div>`;
         return `<section class="panel" style="border-radius:20px" aria-label="${esc(g.name)} order">
           <div class="panel-head" style="padding:18px 22px"><div class="stack" style="--g:2px"><span class="bold" style="font-size:18px">${esc(g.name)}</span><span class="small muted">${items} · ${money}</span></div><span class="pill ${got ? 'pill-green' : 'pill-gold'}" style="font-size:14px;font-weight:700;padding:8px 14px">${esc(status)}</span></div>
@@ -78,7 +76,7 @@
   root.addEventListener('click', (e) => {
     const b = e.target.closest('button'); if (!b) return;
     if (b.dataset.got) { received[b.dataset.got] = true; store.set('isk-received', received); toast('Thanks! The 3-day return window has started.'); render(); }
-    if (b.dataset.report) toast('Support will contact you. Your payment stays on hold until then.');
+    if (b.dataset.report) toast('Support will contact you.');
   });
   render();
 })();

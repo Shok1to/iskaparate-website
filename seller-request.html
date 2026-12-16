@@ -36,7 +36,7 @@
       <div style="background:var(--bg-3);border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45">“Less sweet if possible, for a birthday.”</div>
       <div class="stack small muted" style="border-top:1px solid var(--line-2);padding-top:12px;--g:4px;line-height:1.45">
         <span>You receive ₱560 less [COMMISSION %] commission.</span>
-        <span>30% arrives in your GCash as soon as Mika pays; the rest after delivery and the 3-day return window.</span>
+        <span>Mika pays in cash on delivery.</span>
       </div>
     </div>
     <button type="button" class="btn btn-primary btn-lg" style="font-size:18px" data-go="accepted">Accept order</button>
@@ -85,7 +85,7 @@
       const chosen = slots.find((s) => s.id === slot);
       const price = document.getElementById('new-price').value.replace(/\D/g, '');
       const t = {
-        accepted: ['Accepted', 'Mika has been asked to pay. We will text you when she does, and 30% of your share goes to your GCash right away.'],
+        accepted: ['Accepted', 'We have told Mika. Payment is cash on delivery.'],
         declined: ['Declined', 'Mika was told right away and was not charged. Nothing else to do.'],
         sent: ['Suggestion sent', `Mika will see “${chosen.label}”${price ? ' at ₱' + Number(price).toLocaleString('en-US') : ''} and can accept or decline. We will text you her answer.`]
       }[mode];

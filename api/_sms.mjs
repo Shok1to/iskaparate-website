@@ -88,7 +88,7 @@ export function laterOffer(r) {
 const REORDER = 'Please reorder at a later time the quantity that we cannot fulfill at this time.';
 
 export function buyerMessage(status, orderNumber, shopName, total, offer, partQuantity) {
-  if (status === 'accepted') return `Iskaparate: Confirmed! ${shopName} accepted your order #${orderNumber} (${money(total)}). We will text you how to pay with GCash, Maya or InstaPay.`;
+  if (status === 'accepted') return `Iskaparate: Confirmed! ${shopName} accepted your order #${orderNumber} (${money(total)}). Please pay in cash when it arrives.`;
   if (status === 'counter_offer') return `Iskaparate: Order Later. ${shopName} can't do order #${orderNumber} as requested, but offers: ${offer}.${partQuantity ? ' ' + REORDER : ''} Reply A to accept or D to decline. Nothing has been charged.`;
   return `Iskaparate: Decline Order. Sorry, ${shopName} can't take your order #${orderNumber}. Nothing has been charged.`;
 }
@@ -108,7 +108,7 @@ export function buyerAnswerMessages(r) {
   const date = clean(r.later_date, 40);
   const terms = [date && `date ${date}`, r.later_qty && `quantity ${r.later_qty}`].filter(Boolean).join(', ');
   return {
-    buyer: `Iskaparate: Confirmed! You accepted the new offer for order #${r.order_number} (${money(r.total)}). We will text you how to pay with GCash, Maya or InstaPay.`,
+    buyer: `Iskaparate: Confirmed! You accepted the new offer for order #${r.order_number} (${money(r.total)}). Please pay in cash when it arrives.`,
     vendor: `Iskaparate: The buyer ACCEPTED your offer for order #${r.order_number}: ${terms}. Please prepare it.`
   };
 }

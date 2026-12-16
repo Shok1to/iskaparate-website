@@ -196,7 +196,7 @@
     const cur = (k) => (k === active ? ' aria-current="page"' : '');
     return `
 <div class="topbar"><div class="container">
-  <span class="msg">Every seller confirms your order before you pay · Pay with GCash, Maya or InstaPay</span>
+  <span class="msg">Every seller confirms your order first · Cash on delivery</span>
   <div class="lang" role="group" aria-label="Language" translate="no">
     <button type="button" data-lang="en" aria-pressed="true">English</button>
     <button type="button" data-lang="fil" aria-pressed="false">Filipino</button>
@@ -248,7 +248,7 @@
       <a href="find">Find any item for me</a>
     </nav>
     <nav aria-label="Help"><span>Help</span>
-      <a href="info#payments">How payments are held</a>
+      <a href="info#payments">How paying works</a>
       <a href="info#shipping">Delivery and returns</a>
       <a href="info#privacy">Privacy notice</a>
       <a href="info#terms">Terms</a>
