@@ -252,7 +252,10 @@
       <a href="info#shipping">Delivery and returns</a>
       <a href="info#privacy">Privacy notice</a>
       <a href="info#terms">Terms</a>
-      <a href="https://www.youtube.com/@iskaparate3132" target="_blank" rel="noopener">Iskaparate on YouTube</a>
+      <div class="row" style="--g:14px;margin-top:4px">
+        <a href="https://www.youtube.com/@iskaparate3132" target="_blank" rel="noopener" aria-label="Iskaparate on YouTube"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M5 4.5h14a4 4 0 0 1 4 4v7a4 4 0 0 1-4 4H5a4 4 0 0 1-4-4v-7a4 4 0 0 1 4-4zm5 4.3v6.4l5.6-3.2z"/></svg></a>
+        <a href="https://www.facebook.com/IskaparateFB" target="_blank" rel="noopener" aria-label="Iskaparate on Facebook"><svg width="28" height="28" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path fill-rule="evenodd" d="M10.5 22.9A11 11 0 1 1 13.3 22.9V15h2.6l.5-3h-3.1V9.9c0-.9.4-1.6 1.7-1.6h1.5V5.7c-.3 0-1.2-.2-2.2-.2-2.3 0-3.8 1.4-3.8 3.9V12H7.9v3h2.6z"/></svg></a>
+      </div>
     </nav>
   </div>
   <div class="footer-base"><span>Iskaparate is a marketplace: every item is sold by an independent seller.</span><span>© ${new Date().getFullYear()} Iskaparate · iskaparate.ph</span></div>

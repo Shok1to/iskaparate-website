@@ -918,7 +918,9 @@
     ['Free lessons and stories from the Iskaparate Academy channel on YouTube.', 'Libreng aralin at kuwento mula sa Iskaparate Academy channel sa YouTube.'],
     ['@Iskaparate Academy videos', 'Mga video ng Iskaparate Academy'],
     ['Subscribe on YouTube', 'Mag-subscribe sa YouTube'],
-    ['Iskaparate on YouTube', 'Iskaparate sa YouTube']
+    ['Follow on Facebook', 'I-follow sa Facebook'],
+    ['@Iskaparate on YouTube', 'Iskaparate sa YouTube'],
+    ['@Iskaparate on Facebook', 'Iskaparate sa Facebook']
   ]);
   add([
     ['Chat with us', 'Makipag-chat sa amin'],
