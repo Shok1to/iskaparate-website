@@ -54,7 +54,6 @@
     <div class="row" style="--g:10px;justify-content:center">
       <button type="button" class="btn btn-primary" id="send">Send a sample order</button>
       <button type="button" class="btn btn-outline" id="reset">Start over</button>
-      <button type="button" class="btn btn-outline" id="real" hidden>Send the sample order to my Messenger</button>
       <a class="btn btn-primary" id="back" href="checkout" hidden>Back to the order</a>
     </div>
     <p class="bold" id="step" role="status"></p>
@@ -144,15 +143,16 @@ ISK.ready.then(function () {
   }
 
   function reset() {
-    timers.forEach(clearTimeout); timers = [];
+    timers.forEach(clearTimeout); timers = []; if (poll) clearInterval(poll);
     ['buyer', 'vendor'].forEach((p) => { $(p).innerHTML = '<p class="idle">No messages yet</p>'; });
     canReply(false); showLater(false); $('later').reset(); $('buyer-replies').hidden = true; $('send').disabled = false; $('back').hidden = true;
     step('Step 1: send an order.');
   }
   $('send').addEventListener('click', () => {
-    number += 1; $('send').disabled = true; $('back').hidden = true; $('later').reset(); $('buyer-replies').hidden = true;
+    number = group ? number + 1 : 4821; $('send').disabled = true; $('back').hidden = true; $('later').reset(); $('buyer-replies').hidden = true;
     step('Sending the order to the vendor on Messenger…');
     later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
+    if (!group) sendToMessenger();
   });
   // The order is settled: offer the way back to the order page
   function finish(query) {
@@ -161,8 +161,32 @@ ISK.ready.then(function () {
   }
   let pending = null; // the vendor's "later" offer, waiting for the customer
 
+  // The sample order also goes to the team's real Messenger. If someone taps A, L or N there, the demo shows it.
+  let poll = null;
+  async function sendToMessenger() {
+    try {
+      const res = await fetch('/api/demo-order', { method: 'POST' });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.sent) return; // Messenger not available: the demo still works with the buttons below
+      step('Step 2: the vendor replies A, L or N. The order is also in your Messenger: tap a button there, or here.');
+      let tries = 0;
+      poll = setInterval(async () => {
+        if (++tries > 120) { clearInterval(poll); return; }
+        try {
+          const a = (await (await fetch('/api/demo-order?after=' + encodeURIComponent(data.at))).json()).answer;
+          if (!a) return;
+          clearInterval(poll);
+          if (buttons[0].disabled) return; // already answered here
+          if (a === 'L') reply('L', { sms: 'Dec 15', text: 'new date Dec 15', query: '', date: 'Dec 15', qty: 0 });
+          else reply(a);
+        } catch (e) { /* try again */ }
+      }, 2500);
+    } catch (e) { /* the demo still works */ }
+  }
+
   // r is 'A', 'L' or 'N'. For L, offer = { text, sms, query, date, qty }
   function reply(r, offer) {
+    if (poll) clearInterval(poll);
     canReply(false); showLater(false);
     add('vendor', offer ? 'L ' + offer.sms : r, true);
     step('Texting the customer…');
@@ -222,37 +246,6 @@ ISK.ready.then(function () {
     });
   });
   $('reset').addEventListener('click', () => { $('send').hidden = false; reset(); });
-  // A real test: the team's Messenger gets the sample order with the A / L / N buttons
-  if (!group) {
-    $('real').hidden = false;
-    $('real').addEventListener('click', async () => {
-      $('real').disabled = true; step('Sending to Messenger…');
-      try {
-        const res = await fetch('/api/demo-order', { method: 'POST' });
-        const data = await res.json().catch(() => ({}));
-        if (res.status === 429) step('Please wait 10 seconds and try again.');
-        else if (!res.ok) step('Messenger is not set up yet.');
-        else if (!data.sent) step('Nobody could be reached. Send any message to the Iskaparate Page in Messenger first, then try again.');
-        else {
-          // Show the order on the vendor's phone, then wait for the tap in Messenger
-          reset(); number = 4821; add('vendor', orderText());
-          step('Sent! Open Messenger on your phone and tap A, L or N. The answer will show here.');
-          let tries = 0;
-          const poll = setInterval(async () => {
-            if (++tries > 120) { clearInterval(poll); return; }
-            try {
-              const a = (await (await fetch('/api/demo-order?after=' + encodeURIComponent(data.at))).json()).answer;
-              if (!a) return;
-              clearInterval(poll);
-              if (a === 'L') reply('L', { sms: 'Dec 15', text: 'new date Dec 15', query: '', date: 'Dec 15', qty: 0 });
-              else reply(a);
-            } catch (e) { /* try again */ }
-          }, 2500);
-        }
-      } catch (e) { step('Could not send. Please try again.'); }
-      $('real').disabled = false;
-    });
-  }
   reset();
   if (group) $('send').click();
 });
