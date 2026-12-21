@@ -39,6 +39,8 @@ async function handle(event) {
   const demo = quick && quick.match(/^DEMO_([ALN])$/) || (!msg.reply_to && text.match(/^([ALN])$/i) && [null, text.toUpperCase()]);
   if (demo) {
     const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' }[demo[1]];
+    // Let the /demo page show this answer (skipped quietly if its table is not there yet)
+    try { await db('demo_answers', { method: 'POST', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ answer: demo[1] }) }); } catch (e) { console.error('demo_answers', e.message); }
     await sendToPage(psid, `Iskaparate: Got it. Order #4821: ${said}. In a real order we would now text the buyer. This was only a test.`);
     return;
   }

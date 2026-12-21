@@ -233,7 +233,22 @@ ISK.ready.then(function () {
         if (res.status === 429) step('Please wait 10 seconds and try again.');
         else if (!res.ok) step('Messenger is not set up yet.');
         else if (!data.sent) step('Nobody could be reached. Send any message to the Iskaparate Page in Messenger first, then try again.');
-        else step('Sent! Open Messenger on your phone and tap A, L or N.');
+        else {
+          // Show the order on the vendor's phone, then wait for the tap in Messenger
+          reset(); number = 4821; add('vendor', orderText());
+          step('Sent! Open Messenger on your phone and tap A, L or N. The answer will show here.');
+          let tries = 0;
+          const poll = setInterval(async () => {
+            if (++tries > 120) { clearInterval(poll); return; }
+            try {
+              const a = (await (await fetch('/api/demo-order?after=' + encodeURIComponent(data.at))).json()).answer;
+              if (!a) return;
+              clearInterval(poll);
+              if (a === 'L') reply('L', { sms: 'Dec 15', text: 'new date Dec 15', query: '', date: 'Dec 15', qty: 0 });
+              else reply(a);
+            } catch (e) { /* try again */ }
+          }, 2500);
+        }
       } catch (e) { step('Could not send. Please try again.'); }
       $('real').disabled = false;
     });
