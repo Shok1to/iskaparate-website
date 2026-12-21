@@ -42,7 +42,7 @@
       select: '*,find_options(label,description,price,source,chosen)',
       title: (r) => r.wants,
       statuses: { new: 'New', asking_vendor: 'Asking sellers', options_sent: 'Options sent', buyer_paid: 'Buyer paid', ordered: 'Ordered', closed: 'Closed' },
-      fields: [['Mobile', (r) => phone(r.mobile)], ['Budget', 'budget'], ['Needed', 'needed_when'], ['Deliver to', 'deliver_to'], ['Received', (r) => when(r.created_at)]]
+      fields: [['Mobile', (r) => phone(r.mobile)], ['Budget', 'budget'], ['Needed', 'needed_when'], ['Deliver to', 'deliver_to'], ['Received', (r) => when(r.created_at)], ['Buyer confirmed', (r) => r.confirmed_at ? when(r.confirmed_at) : ''], ['Payment (check it in your account)', (r) => r.payment_method ? ({ gcash: 'GCash', maya: 'Maya', bank: 'Bank transfer' }[r.payment_method] || r.payment_method) + ' · reference ' + r.payment_ref + ' · told us ' + when(r.payment_reported_at) : '']]
     },
     academy: {
       label: 'Academy sign-ups',

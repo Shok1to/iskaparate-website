@@ -61,6 +61,9 @@ ISK.ready.then(function () {
   let step = 'want';
   let lastOptions = null; // the options the buyer is looking at, so they can choose one
   let lastId = null;      // the id of their request
+  let picked = null;      // the option they chose
+  let methods = [];       // how they can pay
+  let payWith = null;     // the method they picked
 
   function add(html, who) {
     const d = document.createElement('div');
@@ -130,17 +133,51 @@ ISK.ready.then(function () {
     setTimeout(tick, 6000);
   }
 
+  // Shows how to pay with one method (QR code or bank details)
+  function showPay(m) {
+    payWith = m; step = 'payref';
+    input.placeholder = 'Payment reference number';
+    const amount = picked && picked.price ? `<strong>${fmt(picked.price)}</strong>` : 'the total our team confirms to you';
+    const how = m.qr ? `Open the ${esc(m.label)} app, tap <strong>Scan QR</strong> and scan this code:<br><img src="${m.qr}" alt="${esc(m.label)} QR code" style="width:220px;max-width:100%;margin:10px 0;border:1px solid #e6dccf;border-radius:12px;background:#fff"><br>` : '';
+    bot(`Please send ${amount} with ${esc(m.label)}.<br>${how}<div class="stack small" style="--g:2px;margin:8px 0">${m.lines.map(esc).join('<br>')}</div>After you pay, type the <strong>reference number</strong> from your receipt here.`);
+  }
+
+  // The buyer confirmed their choice: save it, then show how to pay
+  async function confirmChoice() {
+    step = 'sending';
+    try {
+      const res = await fetch('/api/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ confirm: { id: lastId } }) });
+      if (!res.ok) throw new Error('confirm failed');
+      let data = {};
+      try { data = await (await fetch('/api/find?payment=1&id=' + encodeURIComponent(lastId))).json(); } catch (e) { /* no payment details yet */ }
+      methods = data.methods || [];
+      if (!methods.length) {
+        step = 'done'; lastOptions = null;
+        bot('Thank you! Your choice is confirmed. Our team will text you how to pay.', () => quick(['Look for something else']));
+        return;
+      }
+      step = 'paymethod';
+      const list = methods.map((m, i) => `${i + 1}. ${m.url ? `<a href="${m.url}" target="_blank" rel="noopener noreferrer">${esc(m.label)}</a>` : esc(m.label)}`).join('<br>');
+      bot(`Thank you! Your choice is confirmed. How would you like to pay?<div class="small" style="margin:8px 0;line-height:1.7">${list}</div>Tap one below.`, () => quick(methods.map((m) => m.label)));
+    } catch (e) {
+      step = 'confirm';
+      bot('Sorry, I couldn’t save that. Please try again.', () => quick(['Yes, confirm', 'Choose a different one']));
+    }
+  }
+
   function handle(text) {
     text = String(text).trim(); if (!text) return;
     add(esc(text), 'me');
     // The buyer picks one of the options shown: send it to the team through the site chat
-    const pick = lastOptions && text.match(/^(?:choose\s+|option\s+)?([a-j])$/i);
+    const pick = lastOptions && step === 'done' && text.match(/^(?:choose\s+|option\s+)?([a-j])$/i);
     const chosen = pick && lastOptions.find((o) => o.label === pick[1].toUpperCase());
     if (chosen) {
       fetch('/api/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choose: { id: lastId, label: chosen.label } }) })
         .then((res) => {
           if (!res.ok) throw new Error('choose failed');
-          bot(`Done! You chose option ${esc(chosen.label)}. Our team will place the order and text you. You pay in cash when it arrives.`, () => quick(['Look for something else']));
+          picked = chosen; step = 'confirm';
+          bot(`You chose <strong>${esc(chosen.label)}. ${esc(chosen.title)}</strong>${chosen.price ? ` for <strong>${fmt(chosen.price)}</strong>` : ''}. Is this the one you want? Our team will double-check the details and the final total, including delivery, before we place the order.`,
+            () => quick(['Yes, confirm', 'Choose a different one']));
         })
         .catch(() => bot('Sorry, I couldn’t save your choice. Please try again in a moment.', () => quick(['Choose ' + chosen.label])));
       return;
@@ -193,6 +230,26 @@ ISK.ready.then(function () {
         bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices as soon as we can. You pay only for the one you choose.`,
           () => quick(['Look for something else']));
       });
+    } else if (step === 'confirm') {
+      if (/^yes/i.test(text)) { confirmChoice(); }
+      else { step = 'done'; bot('No problem. Which one do you want?', () => quick([...lastOptions.map((o) => 'Choose ' + o.label), 'Look for something else'])); }
+    } else if (step === 'paymethod') {
+      const m = methods.find((x) => x.label === text);
+      if (!m) { bot('Please pick one of the payment options.', () => quick(methods.map((x) => x.label))); return; }
+      showPay(m);
+    } else if (step === 'payref') {
+      const other = methods.find((x) => x.label.toLowerCase() === text.trim().toLowerCase());
+      if (other) { showPay(other); return; } // the buyer changed their mind about how to pay
+      const ref = text.trim();
+      if (!/^[A-Za-z0-9][A-Za-z0-9 -]{3,39}$/.test(ref)) { bot('That doesn’t look like a reference number. Please type the number from your receipt (letters and numbers only).'); return; }
+      fetch('/api/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pay: { id: lastId, method: payWith.id, ref } }) })
+        .then((res) => {
+          if (!res.ok) throw new Error('pay failed');
+          input.placeholder = 'e.g. bamboo steamer, barong for a 7-year-old';
+          lastOptions = null; step = 'done';
+          bot(`Thank you! We got your reference <strong>${esc(ref)}</strong>. Our team will check your payment, place the order and text you.`, () => quick(['Look for something else']));
+        })
+        .catch(() => bot('Sorry, I couldn’t save that. Please type the reference number again.'));
     } else if (step === 'sending') {
       return;
     } else if (step === 'done') {
