@@ -1,0 +1,9 @@
+{
+  "name": "iskaparate-website",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
+    "@vercel/functions": "^4.0.6"
+  }
+}

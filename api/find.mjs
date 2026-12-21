@@ -3,6 +3,9 @@
 // POST /api/find  → save the request, search for the item, keep the matches for staff.
 // The browser is only told how many matches there were: never titles, links or shop names.
 
+import { waitUntil } from '@vercel/functions';
+import { agentEnabled, findOptions } from './_agent.mjs';
+
 const SUPABASE_URL = (process.env.SUPABASE_URL || 'https://xeubkomysonbejrnzban.supabase.co').replace(/\/+$/, '');
 
 // The only places searched: the web addresses in the FIND_SITES setting, separated by commas or spaces.
@@ -12,7 +15,8 @@ const sites = () => String(process.env.FIND_SITES || '').toLowerCase().split(/[\
   .filter((s) => s.includes('.'));
 const PER_SITE = 4;
 
-const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && process.env.SERPAPI_KEY && sites().length);
+// Two ways to search: the AI agent (needs ANTHROPIC_API_KEY) or the older shop-by-shop search (needs SERPAPI_KEY and FIND_SITES)
+const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && (agentEnabled() || (process.env.SERPAPI_KEY && sites().length)));
 const json = (body, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' } });
 
@@ -114,19 +118,30 @@ export async function POST(request) {
   }
 
   // The request is saved. If searching fails, staff can still look by hand.
+  const keep = async (matches) => {
+    if (!matches.length) return 0;
+    await db('find_options', {
+      method: 'POST',
+      headers: { Prefer: 'return=minimal' },
+      body: JSON.stringify(matches.map((m, i) => ({
+        request_id: saved.id, label: String.fromCharCode(65 + i), description: m.shop ? `${m.title} (${m.shop})` : m.title,
+        price: m.price, source: m.link
+      })))
+    });
+    return matches.length;
+  };
+
+  if (agentEnabled()) {
+    // The agent can take a minute: answer the buyer now and let it finish in the background
+    waitUntil(findOptions({ wants, budget: body.budget, when: body.needed_when, where: body.deliver_to, preferred: sites() })
+      .then(keep)
+      .catch((e) => console.error('find agent', e.message)));
+    return json({ ok: true, found: 0 });
+  }
+
   let found = 0;
   try {
-    const matches = await search(wants);
-    if (matches.length) {
-      await db('find_options', {
-        method: 'POST',
-        headers: { Prefer: 'return=minimal' },
-        body: JSON.stringify(matches.map((m, i) => ({
-          request_id: saved.id, label: String.fromCharCode(65 + i), description: m.title, price: m.price, source: m.link
-        })))
-      });
-      found = matches.length;
-    }
+    found = await keep(await search(wants));
   } catch (e) {
     console.error('find search', e.message);
   }

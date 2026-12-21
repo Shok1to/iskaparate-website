@@ -22,6 +22,18 @@ the matches for staff. Buyers are never shown the shop names, links or product t
 
 Until then, `/find` saves requests as before and staff search by hand.
 
+## The search agent (optional, searches the whole web)
+
+Add one more Vercel setting, `ANTHROPIC_API_KEY` (a key from https://console.anthropic.com), and redeploy.
+The server then uses Claude with web search (`api/_agent.mjs`) instead of the shop-by-shop search:
+
+- The buyer gets "Got it!" at once. The agent finishes in the background (up to about a minute) and saves up to 4
+  options with price and link in `find_options`. Staff review them as before.
+- Only links that really appeared in the search results are kept. If the agent finds nothing, the request is still saved.
+- `FIND_SITES`, if set, is given to the agent as the websites to look at first.
+- Each request costs a few cents. The limit of 3 requests per phone number and 30 per hour still applies.
+- Remove `ANTHROPIC_API_KEY` to go back to the shop-by-shop search.
+
 **The repository is public.** Don't write the shop names in any file: keep them in `FIND_SITES`.
 
 ## Seeing the matches
