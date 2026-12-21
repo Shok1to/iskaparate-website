@@ -54,6 +54,7 @@
     <div class="row" style="--g:10px;justify-content:center">
       <button type="button" class="btn btn-primary" id="send">Send a sample order</button>
       <button type="button" class="btn btn-outline" id="reset">Start over</button>
+      <button type="button" class="btn btn-outline" id="real" hidden>Send the sample order to my Messenger</button>
       <a class="btn btn-primary" id="back" href="checkout" hidden>Back to the order</a>
     </div>
     <p class="bold" id="step" role="status"></p>
@@ -221,6 +222,22 @@ ISK.ready.then(function () {
     });
   });
   $('reset').addEventListener('click', () => { $('send').hidden = false; reset(); });
+  // A real test: the team's Messenger gets the sample order with the A / L / N buttons
+  if (!group) {
+    $('real').hidden = false;
+    $('real').addEventListener('click', async () => {
+      $('real').disabled = true; step('Sending to Messenger…');
+      try {
+        const res = await fetch('/api/demo-order', { method: 'POST' });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 429) step('Please wait 10 seconds and try again.');
+        else if (!res.ok) step('Messenger is not set up yet.');
+        else if (!data.sent) step('Nobody could be reached. Send any message to the Iskaparate Page in Messenger first, then try again.');
+        else step('Sent! Open Messenger on your phone and tap A, L or N.');
+      } catch (e) { step('Could not send. Please try again.'); }
+      $('real').disabled = false;
+    });
+  }
   reset();
   if (group) $('send').click();
 });

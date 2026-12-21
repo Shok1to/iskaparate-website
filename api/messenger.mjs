@@ -34,6 +34,15 @@ async function handle(event) {
   const staff = await db(`chat_staff?psid=eq.${encodeURIComponent(psid)}&select=psid&limit=1`);
   if (!staff.length) return;
 
+  // The test order from the /demo page: the team member tapped (or typed) A, L or N
+  const quick = msg.quick_reply && msg.quick_reply.payload;
+  const demo = quick && quick.match(/^DEMO_([ALN])$/) || (!msg.reply_to && text.match(/^([ALN])$/i) && [null, text.toUpperCase()]);
+  if (demo) {
+    const said = { A: 'ACCEPTED', L: 'LATER', N: 'NO' }[demo[1]];
+    await sendToPage(psid, `Iskaparate: Got it. Order #4821: ${said}. In a real order we would now text the buyer. This was only a test.`);
+    return;
+  }
+
   // Which customer is this for?
   let sessionId = null, answer = text;
   const repliedTo = msg.reply_to && msg.reply_to.mid;

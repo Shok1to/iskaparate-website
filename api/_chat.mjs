@@ -40,11 +40,11 @@ export function signedByMeta(raw, header) {
 }
 
 // Sends a Messenger message from the Iskaparate Page. Returns Meta's message id.
-export async function sendToPage(psid, text) {
+export async function sendToPage(psid, text, quickReplies) {
   const res = await fetch(`${GRAPH}/me/messages`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + process.env.META_PAGE_TOKEN },
-    body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message: { text: String(text).slice(0, 1900) } })
+    body: JSON.stringify({ recipient: { id: psid }, messaging_type: 'RESPONSE', message: { text: String(text).slice(0, 1900), ...(quickReplies ? { quick_replies: quickReplies.map(([title, payload]) => ({ content_type: 'text', title, payload })) } : {}) } })
   });
   const data = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(`messenger ${res.status} ${JSON.stringify(data.error || data)}`);
