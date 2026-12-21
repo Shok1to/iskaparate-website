@@ -71,4 +71,7 @@
       if (state.log.filter((m) => m.who === 'me').length === 1) { bubble('sys', 'Thanks! We’ll reply here soon.'); retranslate(); }
     } catch (err) { bubble('sys', 'Sorry, that didn’t send. Please check your internet and try again.'); retranslate(); }
   });
+
+  // Lets another part of the page (the Can't Find It helper) send a message for the visitor
+  window.iskChatSend = (text) => { open(true); input.value = text; form.requestSubmit(); };
 })();

@@ -59,6 +59,7 @@ ISK.ready.then(function () {
   const input = document.getElementById('say');
   const req = {};
   let step = 'want';
+  let lastOptions = null; // the options the buyer is looking at, so they can choose one
 
   function add(html, who) {
     const d = document.createElement('div');
@@ -114,9 +115,10 @@ ISK.ready.then(function () {
       } catch (e) { /* try again */ }
       if (opts.length) {
         wait.remove();
+        lastOptions = opts;
         const n = opts.length;
         bot(`${n === 1 ? 'Here is 1 option' : `Here are ${n} options`} I found:<div class="stack" style="--g:8px;margin-top:10px">${opts.map((o) => { const pic = (size) => o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="${size}">` : ''; const head = `<div class="mini"><div class="ph">${pic('')}</div><span class="stack" style="--g:2px"><span class="bold small">${esc(o.label)}. ${esc(o.title)}</span><span class="small">${o.price ? fmt(o.price) : 'Price to be confirmed'}</span>${o.details ? '<span class="xs muted">Tap to see details</span>' : ''}</span></div>`; return o.details ? `<details class="option"><summary style="cursor:pointer;list-style:none">${head}</summary><div class="stack" style="--g:10px;padding:12px 6px 4px">${o.image ? `<img src="${esc(o.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="max-width:220px;border-radius:12px">` : ''}<p class="small" style="margin:0;line-height:1.55">${esc(o.details)}</p></div></details>` : head; }).join('')}</div>`,
-          () => bot('Tell us which one you want (A, B, C…) in the “Chat with us” box, and our team will place the order. You pay in cash when it arrives.', () => quick(['Look for something else'])));
+          () => bot('Choose the one you want and our team will place the order. You pay in cash when it arrives.', () => quick([...opts.map((o) => 'Choose ' + o.label), 'Look for something else'])));
       } else if (tries >= 24) {
         wait.remove();
         bot('I couldn’t find a good match yet. Our team will keep looking and text you.', () => quick(['Look for something else']));
@@ -130,6 +132,19 @@ ISK.ready.then(function () {
   function handle(text) {
     text = String(text).trim(); if (!text) return;
     add(esc(text), 'me');
+    // The buyer picks one of the options shown: send it to the team through the site chat
+    const pick = lastOptions && text.match(/^(?:choose\s+|option\s+)?([a-j])$/i);
+    const chosen = pick && lastOptions.find((o) => o.label === pick[1].toUpperCase());
+    if (chosen) {
+      const msg = `I choose option ${chosen.label}: ${chosen.title}${chosen.price ? ' (' + fmt(chosen.price) + ')' : ''}. My request: ${req.want}, to ${req.where}. My number: ${req.phone}`;
+      if (window.iskChatSend) {
+        window.iskChatSend(msg);
+        bot(`Done! I sent your choice (${esc(chosen.label)}) to our team. They will place the order and reply in the chat box. You pay in cash when it arrives.`, () => quick(['Look for something else']));
+      } else {
+        bot('Please type your choice in the “Chat with us” box so our team gets it.');
+      }
+      return;
+    }
     if (step === 'want') {
       req.want = text;
       const found = search(text); req.ours = found.length;
@@ -187,7 +202,7 @@ ISK.ready.then(function () {
         bot(`Here are 3 options for <strong>${esc(req.want)}</strong> (sample prices):<div class="stack" style="--g:8px;margin-top:10px">${opts.map((o, i) => `<div class="mini" style="justify-content:space-between"><span class="stack" style="--g:2px"><span class="bold small">Option ${'ABC'[i]}</span><span class="xs muted">From a trusted online shop · delivered in ${o[1]}</span></span><span class="bold">${fmt(o[0])}</span></div>`).join('')}</div><p class="xs muted" style="margin-top:8px">Prices include delivery. Shop names are not shown; Iskaparate places and tracks the order for you.</p>`,
           () => quick(['Choose option A', 'Choose option B', 'Choose option C']));
         step = 'choose';
-      } else { bot('Sure! What else are you looking for?'); step = 'want'; }
+      } else { lastOptions = null; bot('Sure! What else are you looking for?'); step = 'want'; }
     } else if (step === 'choose' && !/option/i.test(text)) {
       step = 'want'; chat.lastChild.remove(); chat.querySelectorAll('.quick').forEach((q) => q.remove()); handle(text); return;
     } else if (step === 'choose') {
