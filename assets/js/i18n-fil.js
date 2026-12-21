@@ -553,6 +553,7 @@
     ['Tell us which one you want (A, B, C…) in the “Chat with us” box, and our team will place the order. You pay in cash when it arrives.', 'Sabihin sa amin kung alin ang gusto mo (A, B, C…) sa “Chat with us” na kahon, at ang aming team ang mag-o-order. Magbabayad ka ng cash pagdating nito.'],
     ['I couldn’t find a good match yet. Our team will keep looking and text you.', 'Wala pa akong nahanap na swak. Patuloy na maghahanap ang aming team at ite-text ka namin.'],
     ['Price to be confirmed', 'Kukumpirmahin pa ang presyo'],
+    ['Tap to see details', 'I-tap para makita ang detalye'],
     ['Look for something else', 'Maghanap ng iba'],
     ['Choose option A', 'Piliin ang option A'],
     ['Choose option B', 'Piliin ang option B'],

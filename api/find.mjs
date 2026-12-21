@@ -89,9 +89,9 @@ export async function GET(request) {
   if (!id) return json({ enabled: configured() });
   if (!configured() || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return json({ options: [] });
   try {
-    const rows = await db(`find_options?request_id=eq.${id}&select=label,description,price,source,image_url&order=label.asc&limit=${PER_REQUEST}`);
+    const rows = await db(`find_options?request_id=eq.${id}&select=label,description,price,image_url,details&order=label.asc&limit=${PER_REQUEST}`);
     // The buyer gets the picture, name and price only. The shop's link stays with staff.
-    return json({ options: rows.map((r) => ({ label: r.label, title: r.description, price: r.price, image: /^https:\/\//.test(r.image_url || '') ? r.image_url : null })) });
+    return json({ options: rows.map((r) => ({ label: r.label, title: r.description, price: r.price, details: r.details || null, image: /^https:\/\//.test(r.image_url || '') ? r.image_url : null })) });
   } catch (e) {
     console.error('find options', e.message);
     return json({ options: [] });
@@ -137,7 +137,7 @@ export async function POST(request) {
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(matches.map((m, i) => ({
         request_id: saved.id, label: String.fromCharCode(65 + i), description: m.title,
-        price: m.price, source: m.link, image_url: m.image || null
+        price: m.price, source: m.link, image_url: m.image || null, details: m.details || null
       })))
     });
     return matches.length;
