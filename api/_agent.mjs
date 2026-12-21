@@ -56,15 +56,43 @@ export function checkOptions(options, seenUrls) {
   return out;
 }
 
-// A picture for the option: the page's own preview image (og:image), if the page lets us read it
+// A picture for the option. Best: the product photo in the page's structured data (schema.org Product).
+// Next: the page's preview image (og:image), but never one that looks like a logo or a placeholder.
+const absolute = (u, base) => {
+  try {
+    const x = new URL(String(u).replace(/&amp;/g, '&'), base);
+    return x.protocol === 'https:' ? x.href.slice(0, 500) : null;
+  } catch (e) { return null; }
+};
+const looksLikeLogo = (u) => /logo|favicon|placeholder|default[-_]?(image|share|og)|sprite|brand|banner|icon/i.test(u);
+
+function productImage(node, base, depth = 0) {
+  if (!node || typeof node !== 'object' || depth > 6) return null;
+  if (Array.isArray(node)) { for (const n of node) { const r = productImage(n, base, depth + 1); if (r) return r; } return null; }
+  const type = [].concat(node['@type'] || []).join(' ');
+  if (/\bProduct\b/i.test(type) && node.image) {
+    const first = [].concat(node.image)[0];
+    const url = absolute(typeof first === 'string' ? first : first && (first.url || first.contentUrl), base);
+    if (url && !looksLikeLogo(url)) return url;
+  }
+  for (const key of ['@graph', 'mainEntity', 'itemListElement', 'item']) {
+    if (node[key]) { const r = productImage(node[key], base, depth + 1); if (r) return r; }
+  }
+  return null;
+}
+
 export function imageFrom(html, pageUrl) {
+  const blocks = html.matchAll(/<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi);
+  for (const m of blocks) {
+    try {
+      const found = productImage(JSON.parse(m[1]), pageUrl);
+      if (found) return found;
+    } catch (e) { /* not valid JSON: skip */ }
+  }
   const tag = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>/i);
   const content = tag && tag[0].match(/content=["']([^"']+)["']/i);
-  if (!content) return null;
-  try {
-    const u = new URL(content[1].replace(/&amp;/g, '&'), pageUrl);
-    return u.protocol === 'https:' ? u.href.slice(0, 500) : null;
-  } catch (e) { return null; }
+  const url = content && absolute(content[1], pageUrl);
+  return url && !looksLikeLogo(url) ? url : null;
 }
 
 const publicHost = (h) => !(/^(localhost|.*\.local|.*\.internal)$/i.test(h) || /^[\d.]+$/.test(h) || h.includes(':'));
