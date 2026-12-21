@@ -75,17 +75,7 @@
     </fieldset>
 
     <fieldset class="card stack" style="--g:14px">
-      <legend>Getting paid</legend>
-      <div class="grid" style="--min:240px;--g:14px">
-        <div class="field">
-          <label for="payout_method">Pay me through</label>
-          <select id="payout_method" class="input">
-            <option value="gcash">GCash</option>
-            <option value="maya">Maya</option>
-          </select>
-        </div>
-        <div class="field"><label for="payout_number">GCash or Maya number</label><input id="payout_number" class="input" type="tel" placeholder="0917 123 4567" required></div>
-      </div>
+      <legend>Almost done</legend>
       <label class="check"><input type="checkbox" id="agreed"><span>I agree to the <a href="info#terms" target="_blank">Terms</a> and <a href="info#privacy" target="_blank">Privacy Notice</a>.</span></label>
     </fieldset>
 
@@ -161,7 +151,7 @@
     const fail = (code) => { err.textContent = messages[code] || messages.failed; err.hidden = false; };
     err.hidden = true;
     const data = {};
-    ['owner_name', 'mobile', 'id_type', 'partner_code', 'shop_name', 'area', 'delivery_mode', 'delivery_fee', 'delivery_note', 'story', 'payout_method', 'payout_number']
+    ['owner_name', 'mobile', 'id_type', 'partner_code', 'shop_name', 'area', 'delivery_mode', 'delivery_fee', 'delivery_note', 'story']
       .forEach((k) => { data[k] = $(k).value.trim(); });
     data.agreed = $('agreed').checked;
     data.products = [...items.children].map((row) => {
@@ -170,7 +160,7 @@
       return p;
     });
     if (!data.owner_name || !data.shop_name || !data.area || data.delivery_fee === '' || !data.agreed) return fail('missing_details');
-    if (!isMobile(data.mobile) || !isMobile(data.payout_number)) return fail('bad_mobile');
+    if (!isMobile(data.mobile)) return fail('bad_mobile');
     if (data.products.some((p) => !p.name || !(Number(p.price) > 0))) return fail('bad_product');
 
     const cfg = window.ISK_SUPABASE || {};
