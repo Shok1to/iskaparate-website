@@ -151,8 +151,8 @@ ISK.ready.then(function () {
   $('send').addEventListener('click', () => {
     number = group ? number + 1 : 4821; $('send').disabled = true; $('back').hidden = true; $('later').reset(); $('buyer-replies').hidden = true;
     step('Sending the order to the vendor on Messenger…');
-    later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
-    if (!group) sendToMessenger();
+    later(() => { add('vendor', orderText()); canReply(true); step('Step 2: tap A, L or N on the vendor’s phone below.'); document.querySelector('.messenger').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 900);
+    sendToMessenger();
   });
   // The order is settled: offer the way back to the order page
   function finish(query) {
@@ -165,10 +165,10 @@ ISK.ready.then(function () {
   let poll = null;
   async function sendToMessenger() {
     try {
-      const res = await fetch('/api/demo-order', { method: 'POST' });
+      const res = await fetch('/api/demo-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ number, items: order.items, total: order.total }) });
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data.sent) return; // Messenger not available: the demo still works with the buttons below
-      step('Step 2: the vendor replies A, L or N. The order is also in your Messenger: tap a button there, or here.');
+      step('Step 2: tap A, L or N on the vendor’s phone below, or in your Messenger.');
       let tries = 0;
       poll = setInterval(async () => {
         if (++tries > 120) { clearInterval(poll); return; }
