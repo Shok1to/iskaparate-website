@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>SMS ordering demo — Iskaparate.ph</title>
+<title>Ordering demo — Iskaparate.ph</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/css/styles.css">
@@ -31,6 +31,16 @@
   .later input { min-height: 40px; padding: 0 10px; border: 1.5px solid #A9A47C; border-radius: 10px; font: inherit; font-weight: 400; }
   .later-buttons { display: flex; gap: 8px; }
   .later-buttons button { flex: 1; min-height: 42px; }
+  /* The vendor's phone looks like Facebook Messenger; the customer's phone stays a text message */
+  .messenger .phone-head { display: flex; align-items: center; justify-content: center; gap: 8px; }
+  .messenger .phone-head::before { content: ''; width: 22px; height: 22px; border-radius: 50%; background: linear-gradient(#00b2ff, #006aff); flex: none; }
+  .messenger .screen { background: #fff; }
+  .messenger .sms { border-radius: 18px; }
+  .messenger .sms-in { background: #f0f0f0; color: #1c1e21; }
+  .messenger .sms-out { background: #0084ff; color: #fff; font-weight: 400; }
+  .messenger .replies { display: flex; flex-wrap: wrap; justify-content: center; border-top: 0; }
+  .messenger .replies button { min-height: 38px; padding: 0 16px; border-radius: 999px; border: 1.5px solid #0084ff; color: #0084ff; font-size: 14px; font-weight: 700; }
+  .messenger .replies button b { display: inline; font-size: 14px; margin-right: 4px; }
   @keyframes pop { from { opacity: 0; transform: translateY(8px); } }
   @media (prefers-reduced-motion: reduce) { .sms { animation: none; } }
 </style>
@@ -39,8 +49,8 @@
 <main class="demo stack" style="--g:22px">
   <div class="demo-top stack" style="--g:10px;align-items:center">
     <a href="/"><img src="assets/logo-iskaparate.png" alt="Iskaparate home" width="160" height="50" class="brand-logo"></a>
-    <h1 class="h2">How ordering by text works</h1>
-    <p class="muted">A demo: no real texts are sent.</p>
+    <h1 class="h2">How ordering works</h1>
+    <p class="muted">The customer gets text messages. The vendor answers in Messenger. A demo: nothing real is sent.</p>
     <div class="row" style="--g:10px;justify-content:center">
       <button type="button" class="btn btn-primary" id="send">Send a sample order</button>
       <button type="button" class="btn btn-outline" id="reset">Start over</button>
@@ -51,7 +61,7 @@
 
   <div class="phones">
     <section class="phone-col" aria-label="Customer’s phone">
-      <h2 style="font-size:18px">Customer’s phone</h2>
+      <h2 style="font-size:18px">Customer’s phone (text message)</h2>
       <div class="phone">
         <div class="phone-head">Iskaparate</div>
         <div class="screen" id="buyer" aria-live="polite" translate="no"></div>
@@ -61,10 +71,10 @@
         </div>
       </div>
     </section>
-    <section class="phone-col" aria-label="Vendor’s phone">
-      <h2 style="font-size:18px" id="vendor-title">Vendor’s phone (Aling Rosa)</h2>
-      <div class="phone">
-        <div class="phone-head">Iskaparate</div>
+    <section class="phone-col" aria-label="Vendor’s phone (Messenger)">
+      <h2 style="font-size:18px" id="vendor-title">Vendor’s phone (Aling Rosa, Messenger)</h2>
+      <div class="phone messenger">
+        <div class="phone-head">Iskaparate · Messenger</div>
         <div class="screen" id="vendor" aria-live="polite" translate="no"></div>
         <form class="later" id="later" hidden novalidate>
           <label>Later date<input type="date" id="later-date"></label>
@@ -105,7 +115,7 @@ ISK.ready.then(function () {
     unit: group.lines[0].unit,
     fee: group.shipping
   } : { shop: 'Kusina ni Aling Rosa', vendor: 'Aling Rosa', items: '2x Ube halaya, 500 g', total: '660', qty: 2, unit: 280, fee: 100 };
-  $('vendor-title').textContent = `Vendor’s phone (${order.vendor})`;
+  $('vendor-title').textContent = `Vendor’s phone (${order.vendor}, Messenger)`;
   // The checkout page shows request #4821, so keep that number when coming from there
   let number = group ? 4820 : 4821;
 
@@ -140,7 +150,7 @@ ISK.ready.then(function () {
   }
   $('send').addEventListener('click', () => {
     number += 1; $('send').disabled = true; $('back').hidden = true; $('later').reset(); $('buyer-replies').hidden = true;
-    step('Sending the order to the vendor…');
+    step('Sending the order to the vendor on Messenger…');
     later(() => { add('vendor', orderText()); canReply(true); step('Step 2: the vendor replies A, L or N.'); }, 900);
   });
   // The order is settled: offer the way back to the order page
@@ -169,7 +179,7 @@ ISK.ready.then(function () {
     const offer = pending;
     $('buyer-replies').hidden = true;
     add('buyer', b.dataset.answer, true);
-    step('Texting the vendor…');
+    step('Messaging the vendor on Messenger…');
     const terms = [offer.date && 'date ' + offer.date, offer.qty && 'quantity ' + offer.qty].filter(Boolean).join(', ');
     // Accepting fewer items changes the price
     const total = offer.qty ? (order.unit * offer.qty + order.fee).toLocaleString('en-US') : order.total;
