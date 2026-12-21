@@ -39,7 +39,7 @@
     requests: {
       label: 'Buyer requests',
       table: 'find_requests',
-      select: '*,find_options(label,description,price,source)',
+      select: '*,find_options(label,description,price,source,chosen)',
       title: (r) => r.wants,
       statuses: { new: 'New', asking_vendor: 'Asking sellers', options_sent: 'Options sent', buyer_paid: 'Buyer paid', ordered: 'Ordered', closed: 'Closed' },
       fields: [['Mobile', (r) => phone(r.mobile)], ['Budget', 'budget'], ['Needed', 'needed_when'], ['Deliver to', 'deliver_to'], ['Received', (r) => when(r.created_at)]]
@@ -310,7 +310,9 @@
   function orderFrom(r) {
     const button = el('button', { type: 'button', class: 'btn btn-outline btn-sm', style: 'margin-top:14px', 'aria-label': 'Make an order for ' + r.wants }, 'Make an order');
     button.addEventListener('click', async () => {
-      const first = [...(r.find_options || [])].sort((a, b) => String(a.label).localeCompare(String(b.label))).find((o) => o.price != null);
+      const sorted = [...(r.find_options || [])].sort((a, b) => String(a.label).localeCompare(String(b.label)));
+      // The option the buyer chose comes first; otherwise the first one with a price
+      const first = sorted.find((o) => o.chosen && o.price != null) || sorted.find((o) => o.price != null);
       openList('orders');
       await loading;
       if (current === 'orders') orders.add({ source: 'find', find_request_id: r.id, mobile: r.mobile, item: r.wants, item_price: first ? first.price : '' });
@@ -322,7 +324,7 @@
     if (!options.length) return el('p', { class: 'small', style: 'margin:14px 0 0' }, 'No search matches saved.');
     const ul = el('ul', { class: 'adm-matches' });
     [...options].sort((a, b) => String(a.label).localeCompare(String(b.label))).forEach((o) => {
-      const li = el('li', {}, o.label + '. ' + o.description + (o.price != null ? ' · ₱' + Number(o.price).toLocaleString('en-PH') : ' · no price'));
+      const li = el('li', o.chosen ? { style: 'font-weight:700' } : {}, (o.chosen ? '✔ BUYER CHOSE: ' : '') + o.label + '. ' + o.description + (o.price != null ? ' · ₱' + Number(o.price).toLocaleString('en-PH') : ' · no price'));
       if (/^https?:\/\//i.test(o.source || '')) {
         li.append(' · ', el('a', { href: o.source, target: '_blank', rel: 'noopener noreferrer' }, 'open'));
       }

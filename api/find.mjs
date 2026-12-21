@@ -103,6 +103,22 @@ export async function POST(request) {
   let body;
   try { body = await request.json(); } catch (e) { return json({ error: 'bad_request' }, 400); }
 
+  // The buyer chose one of the options shown to them: mark it so staff see it on the Admin page
+  if (body.choose) {
+    const id = String(body.choose.id || ''), label = String(body.choose.label || '').toUpperCase();
+    if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id) || !/^[A-J]$/.test(label)) return json({ error: 'bad_request' }, 400);
+    try {
+      const exists = await db(`find_options?request_id=eq.${id}&label=eq.${label}&select=id&limit=1`);
+      if (!exists.length) return json({ error: 'not_found' }, 404);
+      await db(`find_options?request_id=eq.${id}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ chosen: false }) });
+      await db(`find_options?request_id=eq.${id}&label=eq.${label}`, { method: 'PATCH', headers: { Prefer: 'return=minimal' }, body: JSON.stringify({ chosen: true }) });
+      return json({ ok: true });
+    } catch (e) {
+      console.error('find choose', e.message);
+      return json({ error: 'server' }, 500);
+    }
+  }
+
   const wants = clean(body.wants, 300);
   const mobile = String(body.mobile || '').replace(/\D/g, '').slice(-10);
   if (!wants || !/^9\d{9}$/.test(mobile)) return json({ error: 'bad_request' }, 400);

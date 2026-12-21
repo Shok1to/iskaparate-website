@@ -60,6 +60,7 @@ ISK.ready.then(function () {
   const req = {};
   let step = 'want';
   let lastOptions = null; // the options the buyer is looking at, so they can choose one
+  let lastId = null;      // the id of their request
 
   function add(html, who) {
     const d = document.createElement('div');
@@ -115,7 +116,7 @@ ISK.ready.then(function () {
       } catch (e) { /* try again */ }
       if (opts.length) {
         wait.remove();
-        lastOptions = opts;
+        lastOptions = opts; lastId = id;
         const n = opts.length;
         bot(`${n === 1 ? 'Here is 1 option' : `Here are ${n} options`} I found:<div class="stack" style="--g:8px;margin-top:10px">${opts.map((o) => { const pic = (size) => o.image ? `<img src="${esc(o.image)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()" style="${size}">` : ''; const head = `<div class="mini"><div class="ph">${pic('')}</div><span class="stack" style="--g:2px"><span class="bold small">${esc(o.label)}. ${esc(o.title)}</span><span class="small">${o.price ? fmt(o.price) : 'Price to be confirmed'}</span>${o.details ? '<span class="xs muted">Tap to see details</span>' : ''}</span></div>`; return o.details ? `<details class="option"><summary style="cursor:pointer;list-style:none">${head}</summary><div class="stack" style="--g:10px;padding:12px 6px 4px">${o.image ? `<img src="${esc(o.image)}" alt="" referrerpolicy="no-referrer" onerror="this.remove()" style="max-width:220px;border-radius:12px">` : ''}<p class="small" style="margin:0;line-height:1.55">${esc(o.details)}</p></div></details>` : head; }).join('')}</div>`,
           () => bot('Choose the one you want and our team will place the order. You pay in cash when it arrives.', () => quick([...opts.map((o) => 'Choose ' + o.label), 'Look for something else'])));
@@ -136,13 +137,12 @@ ISK.ready.then(function () {
     const pick = lastOptions && text.match(/^(?:choose\s+|option\s+)?([a-j])$/i);
     const chosen = pick && lastOptions.find((o) => o.label === pick[1].toUpperCase());
     if (chosen) {
-      const msg = `I choose option ${chosen.label}: ${chosen.title}${chosen.price ? ' (' + fmt(chosen.price) + ')' : ''}. My request: ${req.want}, to ${req.where}. My number: ${req.phone}`;
-      if (window.iskChatSend) {
-        window.iskChatSend(msg);
-        bot(`Done! I sent your choice (${esc(chosen.label)}) to our team. They will place the order and reply in the chat box. You pay in cash when it arrives.`, () => quick(['Look for something else']));
-      } else {
-        bot('Please type your choice in the “Chat with us” box so our team gets it.');
-      }
+      fetch('/api/find', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ choose: { id: lastId, label: chosen.label } }) })
+        .then((res) => {
+          if (!res.ok) throw new Error('choose failed');
+          bot(`Done! You chose option ${esc(chosen.label)}. Our team will place the order and text you. You pay in cash when it arrives.`, () => quick(['Look for something else']));
+        })
+        .catch(() => bot('Sorry, I couldn’t save your choice. Please try again in a moment.', () => quick(['Choose ' + chosen.label])));
       return;
     }
     if (step === 'want') {
