@@ -27,7 +27,7 @@ Until then, `/find` saves requests as before and staff search by hand.
 Add one more Vercel setting, `ANTHROPIC_API_KEY` (a key from https://console.anthropic.com), and redeploy.
 The server then uses Claude with web search (`api/_agent.mjs`) instead of the shop-by-shop search:
 
-- The buyer gets "Got it!" at once. The agent finishes in the background (up to about a minute) and saves up to 4
+- The buyer gets "Got it!" at once. The agent finishes in the background (up to about two minutes) and saves up to 10
   options with price and link in `find_options`. Staff review them as before.
 - Only links that really appeared in the search results are kept. If the agent finds nothing, the request is still saved.
 - `FIND_SITES`, if set, is given to the agent as the websites to look at first.

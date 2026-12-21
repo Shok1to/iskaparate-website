@@ -31,10 +31,10 @@
     <ol class="stack small" style="margin:0;padding-left:20px;--g:10px;line-height:1.55;font-size:16px;color:var(--text-2)">
       <li>We check Iskaparate’s own vendors first.</li>
       <li>If they don’t have it, our team checks other trusted online shops.</li>
-      <li>We text you the options and prices. You choose one and pay in cash when it arrives.</li>
+      <li>We show you the options and prices. You choose one and pay in cash when it arrives.</li>
       <li>We place the order for you and track it until it arrives.</li>
     </ol>
-    <p class="xs muted">Prototype: answers come from sample data. In the real service, an Iskaparate team member reviews every request.</p>
+    <p class="xs muted">Options come from a web search. Open each link to check the details before you choose.</p>
   </section>
 
   <section class="panel" aria-label="Chat with Iskaparate" style="border-radius:20px">
@@ -95,10 +95,36 @@ ISK.ready.then(function () {
       if (res.status === 429) return { ok: false, busy: true };
       if (res.ok) {
         const data = await res.json();
-        if (data.ok) return { ok: true, found: data.found };
+        if (data.ok) return { ok: true, found: data.found, id: data.id, pending: data.pending };
       }
     } catch (e) { /* no server here: fall through */ }
     return ISK.submitForm('find_requests', row);
+  }
+
+  // The agent saves its options in the background: ask for them every few seconds, for about two minutes
+  function showOptions(id) {
+    const wait = add('<span class="typing">searching…</span>');
+    let tries = 0;
+    const tick = async () => {
+      tries += 1;
+      let opts = [];
+      try {
+        const res = await fetch('/api/find?id=' + encodeURIComponent(id));
+        if (res.ok) opts = ((await res.json()).options || []).filter((o) => /^https:\/\//.test(o.link));
+      } catch (e) { /* try again */ }
+      if (opts.length) {
+        wait.remove();
+        const n = opts.length;
+        bot(`${n === 1 ? 'Here is 1 option' : `Here are ${n} options`} I found. Tap one to look at it:<div class="stack" style="--g:8px;margin-top:10px">${opts.map((o) => `<a class="mini" href="${esc(o.link)}" target="_blank" rel="noopener noreferrer"><div><div class="bold">${esc(o.label)}. ${esc(o.title)}</div><div class="small">${o.price ? fmt(o.price) : 'Price not shown'}</div></div></a>`).join('')}</div>`,
+          () => bot('Tell us which one you want in the “Chat with us” box, and our team will place the order. You pay in cash when it arrives.', () => quick(['Look for something else'])));
+      } else if (tries >= 24) {
+        wait.remove();
+        bot('I couldn’t find a good match yet. Our team will keep looking and text you.', () => quick(['Look for something else']));
+      } else {
+        setTimeout(tick, 4500);
+      }
+    };
+    setTimeout(tick, 6000);
   }
 
   function handle(text) {
@@ -144,9 +170,13 @@ ISK.ready.then(function () {
         }
         const list = store.get('isk-sourcing', []); list.unshift({ ...req, at: Date.now() }); store.set('isk-sourcing', list);
         step = 'done';
+        if (result.pending && result.id) {
+          bot(`Got it! I’m searching for <strong>${esc(req.want)}</strong> now. This can take up to a minute.`, () => showOptions(result.id));
+          return;
+        }
         if (result.found) bot('Good news: I’ve already found some possible matches. Our team will check them first.');
         bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices as soon as we can. You pay only for the one you choose.`,
-          () => quick(['Prototype: show a sample reply', 'Look for something else']));
+          () => quick(['Look for something else']));
       });
     } else if (step === 'sending') {
       return;

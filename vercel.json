@@ -2,6 +2,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "functions": {
-    "api/find.mjs": { "maxDuration": 120 }
+    "api/find.mjs": { "maxDuration": 180 }
   }
 }

@@ -4,7 +4,7 @@
 import Anthropic from '@anthropic-ai/sdk';
 
 const MODEL = 'claude-opus-5-5';
-const MAX_OPTIONS = 4;
+const MAX_OPTIONS = 10;
 
 export const agentEnabled = () => Boolean(process.env.ANTHROPIC_API_KEY);
 
@@ -78,7 +78,7 @@ export async function findOptions({ wants, budget, when, where, preferred }) {
       model: MODEL,
       max_tokens: 16000,
       system: SYSTEM,
-      tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 6, user_location: { type: 'approximate', country: 'PH' } }],
+      tools: [{ type: 'web_search_20260318', name: 'web_search', max_uses: 8, user_location: { type: 'approximate', country: 'PH' } }],
       messages
     }).finalMessage();
 

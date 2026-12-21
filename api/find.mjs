@@ -1,7 +1,7 @@
 // "Can't find it?" requests. Runs on the server only, so which shops are searched stays private.
 // GET  /api/find  → { enabled }
 // POST /api/find  → save the request, search for the item, keep the matches for staff.
-// The browser is only told how many matches there were: never titles, links or shop names.
+// The buyer sees the options for their own request (GET /api/find?id=…): title, price and link.
 
 import { waitUntil } from '@vercel/functions';
 import { agentEnabled, findOptions } from './_agent.mjs';
@@ -14,6 +14,7 @@ const sites = () => String(process.env.FIND_SITES || '').toLowerCase().split(/[\
   .map((s) => s.replace(/^https?:\/\//, '').replace(/^www\./, '').split(/[/?#]/)[0])
   .filter((s) => s.includes('.'));
 const PER_SITE = 4;
+const PER_REQUEST = 10;
 
 // Two ways to search: the AI agent (needs ANTHROPIC_API_KEY) or the older shop-by-shop search (needs SERPAPI_KEY and FIND_SITES)
 const configured = () => Boolean(process.env.SUPABASE_SECRET_KEY && (agentEnabled() || (process.env.SERPAPI_KEY && sites().length)));
@@ -82,8 +83,18 @@ export async function search(wants) {
   return results.flatMap((r) => (r.status === 'fulfilled' ? r.value : []));
 }
 
-export async function GET() {
-  return json({ enabled: configured() });
+// GET /api/find?id=<request id> → the options found so far. The id is the buyer's private link to their own request.
+export async function GET(request) {
+  const id = new URL(request.url).searchParams.get('id');
+  if (!id) return json({ enabled: configured() });
+  if (!configured() || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return json({ options: [] });
+  try {
+    const rows = await db(`find_options?request_id=eq.${id}&select=label,description,price,source&order=label.asc&limit=${PER_REQUEST}`);
+    return json({ options: rows.filter((r) => /^https:\/\//.test(r.source || '')).map((r) => ({ label: r.label, title: r.description, price: r.price, link: r.source })) });
+  } catch (e) {
+    console.error('find options', e.message);
+    return json({ options: [] });
+  }
 }
 
 export async function POST(request) {
@@ -136,7 +147,7 @@ export async function POST(request) {
     waitUntil(findOptions({ wants, budget: body.budget, when: body.needed_when, where: body.deliver_to, preferred: sites() })
       .then(keep)
       .catch((e) => console.error('find agent', e.message)));
-    return json({ ok: true, found: 0 });
+    return json({ ok: true, found: 0, id: saved.id, pending: true });
   }
 
   let found = 0;
@@ -145,5 +156,5 @@ export async function POST(request) {
   } catch (e) {
     console.error('find search', e.message);
   }
-  return json({ ok: true, found });
+  return json({ ok: true, found, id: saved.id });
 }
