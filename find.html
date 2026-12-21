@@ -76,9 +76,15 @@ ISK.ready.then(function () {
     setTimeout(() => { t.innerHTML = html; chat.scrollTop = chat.scrollHeight; if (then) then(); }, 650);
   }
   function search(q) {
-    const words = q.toLowerCase().split(/[^a-z0-9ñ]+/).filter((w) => w.length > 2);
+    // Whole words only, and not the long description (it says things like "served with rice").
+    const stop = ['for', 'the', 'and', 'with', 'year', 'old', 'any', 'you', 'have', 'want', 'need', 'looking'];
+    const stem = (w) => w.replace(/(es|s)$/, '');
+    const words = q.toLowerCase().split(/[^a-z0-9ñ]+/).filter((w) => w.length > 2 && !stop.includes(w)).map(stem);
     if (!words.length) return [];
-    return products.filter((p) => { const hay = [p.name, p.cardName, p.tag, p.desc, p.cat].join(' ').toLowerCase(); return words.some((w) => hay.includes(w)); }).slice(0, 4);
+    return products.filter((p) => {
+      const have = [p.name, p.cardName, p.tag, p.cat].join(' ').toLowerCase().split(/[^a-z0-9ñ]+/).map(stem);
+      return words.some((w) => have.includes(w));
+    }).slice(0, 4);
   }
 
   // Save the request. When automatic searching is switched on, the server does both;
