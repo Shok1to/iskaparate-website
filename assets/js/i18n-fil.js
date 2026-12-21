@@ -563,8 +563,8 @@
     [/^From a trusted online shop · delivered in (\d+) to (\d+) days$/, 'Mula sa mapagkakatiwalaang online shop · darating sa loob ng $1 hanggang $2 araw'],
     [/^Here are 3 options for$/, 'Narito ang 3 pagpipilian para sa'],
     [/^\(sample prices\):$/, '(sample na presyo):'],
-    [/^<>Got it! We’re looking for <strong>(.+?)<\/strong> \((.+?), (.+?), to (.+?)\)\. Our team will text you the options and prices within \[RESPONSE TIME\]\. You pay only for the one you choose\.$/,
-      (m, want, budget, when, where) => `Sige! Hahanapin namin ang <strong>${want}</strong> (${T(budget)}, ${T(when.charAt(0).toUpperCase() + when.slice(1)).toLowerCase()}, papunta sa ${where}). Ite-text sa iyo ng aming team ang mga pagpipilian at presyo sa loob ng [RESPONSE TIME]. Babayaran mo lang ang pipiliin mo.`]
+    [/^<>Got it! We’re looking for <strong>(.+?)<\/strong> \((.+?), (.+?), to (.+?)\)\. Our team will text you the options and prices as soon as we can\. You pay only for the one you choose\.$/,
+      (m, want, budget, when, where) => `Sige! Hahanapin namin ang <strong>${want}</strong> (${T(budget)}, ${T(when.charAt(0).toUpperCase() + when.slice(1)).toLowerCase()}, papunta sa ${where}). Ite-text sa iyo ng aming team ang mga pagpipilian at presyo sa lalong madaling panahon. Babayaran mo lang ang pipiliin mo.`]
   );
 
   /* ---------- Help page ---------- */

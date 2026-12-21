@@ -145,7 +145,7 @@ ISK.ready.then(function () {
         const list = store.get('isk-sourcing', []); list.unshift({ ...req, at: Date.now() }); store.set('isk-sourcing', list);
         step = 'done';
         if (result.found) bot('Good news: I’ve already found some possible matches. Our team will check them first.');
-        bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices within [RESPONSE TIME]. You pay only for the one you choose.`,
+        bot(`Got it! We’re looking for <strong>${esc(req.want)}</strong> (${esc(req.budget)}, ${esc(req.when.toLowerCase())}, to ${esc(req.where)}). Our team will text you the options and prices as soon as we can. You pay only for the one you choose.`,
           () => quick(['Prototype: show a sample reply', 'Look for something else']));
       });
     } else if (step === 'sending') {
