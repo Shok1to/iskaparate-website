@@ -56,6 +56,30 @@ export function checkOptions(options, seenUrls) {
   return out;
 }
 
+// A picture for the option: the page's own preview image (og:image), if the page lets us read it
+export function imageFrom(html, pageUrl) {
+  const tag = html.match(/<meta[^>]+(?:property|name)=["'](?:og:image(?::secure_url)?|twitter:image)["'][^>]*>/i);
+  const content = tag && tag[0].match(/content=["']([^"']+)["']/i);
+  if (!content) return null;
+  try {
+    const u = new URL(content[1].replace(/&amp;/g, '&'), pageUrl);
+    return u.protocol === 'https:' ? u.href.slice(0, 500) : null;
+  } catch (e) { return null; }
+}
+
+const publicHost = (h) => !(/^(localhost|.*\.local|.*\.internal)$/i.test(h) || /^[\d.]+$/.test(h) || h.includes(':'));
+
+async function pictureOf(link) {
+  try {
+    const url = new URL(link);
+    if (url.protocol !== 'https:' || !publicHost(url.hostname)) return null;
+    const res = await fetch(link, { signal: AbortSignal.timeout(6000), redirect: 'follow', headers: { 'User-Agent': 'Mozilla/5.0 (compatible; IskaparateBot/1.0)', Accept: 'text/html' } });
+    if (!res.ok || !String(res.headers.get('content-type') || '').includes('html')) return null;
+    const html = (await res.text()).slice(0, 300000);
+    return imageFrom(html, res.url || link);
+  } catch (e) { return null; }
+}
+
 export async function findOptions({ wants, budget, when, where, preferred }) {
   const client = new Anthropic();
   const lines = [
@@ -92,5 +116,7 @@ export async function findOptions({ wants, budget, when, where, preferred }) {
     if (final.stop_reason !== 'pause_turn') break;
     messages.push({ role: 'assistant', content: final.content });
   }
-  return checkOptions(parseOptions(text), seen);
+  const options = checkOptions(parseOptions(text), seen);
+  const pictures = await Promise.all(options.map((o) => pictureOf(o.link)));
+  return options.map((o, i) => ({ ...o, image: pictures[i] }));
 }

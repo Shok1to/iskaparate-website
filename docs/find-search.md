@@ -29,6 +29,7 @@ The server then uses Claude with web search (`api/_agent.mjs`) instead of the sh
 
 - The buyer gets "Got it!" at once. The agent finishes in the background (up to about two minutes) and saves up to 10
   options with price and link in `find_options`. Staff review them as before.
+- Each option also gets a picture (the page's own preview image) when the page allows it. Run `supabase/migrations/20261221000001_find_option_image.sql` once first. The buyer sees the picture, name and price only; the shop's name and link stay with staff.
 - Only links that really appeared in the search results are kept. If the agent finds nothing, the request is still saved.
 - `FIND_SITES`, if set, is given to the agent as the websites to look at first.
 - Each request costs a few cents. The limit of 3 requests per phone number and 30 per hour still applies.

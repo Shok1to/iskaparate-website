@@ -1,7 +1,7 @@
 // "Can't find it?" requests. Runs on the server only, so which shops are searched stays private.
 // GET  /api/find  → { enabled }
 // POST /api/find  → save the request, search for the item, keep the matches for staff.
-// The buyer sees the options for their own request (GET /api/find?id=…): title, price and link.
+// The buyer sees the options for their own request (GET /api/find?id=…): picture, name and price. Never the shop or link.
 
 import { waitUntil } from '@vercel/functions';
 import { agentEnabled, findOptions } from './_agent.mjs';
@@ -89,8 +89,9 @@ export async function GET(request) {
   if (!id) return json({ enabled: configured() });
   if (!configured() || !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(id)) return json({ options: [] });
   try {
-    const rows = await db(`find_options?request_id=eq.${id}&select=label,description,price,source&order=label.asc&limit=${PER_REQUEST}`);
-    return json({ options: rows.filter((r) => /^https:\/\//.test(r.source || '')).map((r) => ({ label: r.label, title: r.description, price: r.price, link: r.source })) });
+    const rows = await db(`find_options?request_id=eq.${id}&select=label,description,price,source,image_url&order=label.asc&limit=${PER_REQUEST}`);
+    // The buyer gets the picture, name and price only. The shop's link stays with staff.
+    return json({ options: rows.map((r) => ({ label: r.label, title: r.description, price: r.price, image: /^https:\/\//.test(r.image_url || '') ? r.image_url : null })) });
   } catch (e) {
     console.error('find options', e.message);
     return json({ options: [] });
@@ -135,8 +136,8 @@ export async function POST(request) {
       method: 'POST',
       headers: { Prefer: 'return=minimal' },
       body: JSON.stringify(matches.map((m, i) => ({
-        request_id: saved.id, label: String.fromCharCode(65 + i), description: m.shop ? `${m.title} (${m.shop})` : m.title,
-        price: m.price, source: m.link
+        request_id: saved.id, label: String.fromCharCode(65 + i), description: m.title,
+        price: m.price, source: m.link, image_url: m.image || null
       })))
     });
     return matches.length;
