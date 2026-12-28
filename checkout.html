@@ -24,8 +24,11 @@ ISK.ready.then(function () {
   const root = document.getElementById('root');
   const live = store.get('isk-live-order', null);
   if (live && live.token) return showLiveOrder(live);
+  // An order that was placed but not paid yet (the buyer may come back from their banking app)
+  const owed = store.get('isk-pay-order', null);
+  if (owed && !cart.groups().length) return showPayment(owed);
   const groups = cart.groups();
-  const state = { reply: 'waiting', placed: false, counterTaken: false, placedTotal: 0 };
+  const state = { reply: 'waiting', counterTaken: false, placedTotal: 0 };
   const confirmGroups = groups.filter((g) => g.confirmFirst);
   const sellerName = (g) => g.shop.short || g.shop.name;
   const now = new Date();
@@ -83,16 +86,6 @@ ISK.ready.then(function () {
   function tick() { return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:none"><path d="M5 12l5 5 9-10"/></svg>'; }
 
   function render() {
-    if (state.placed) {
-      root.innerHTML = `<section class="card stack" style="max-width:720px;margin:24px auto;border-radius:24px;padding:36px;--g:18px;text-align:center;align-items:center">
-        <span style="width:64px;height:64px;border-radius:999px;background:var(--green-bg);display:flex;align-items:center;justify-content:center"><svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#1F6B45" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5 9-10"/></svg></span>
-        <h1 class="display" style="font-size:36px">Order placed. Thank you!</h1>
-        <p class="muted" style="font-size:16px;line-height:1.6;max-width:34em">Please have ${fmt(state.placedTotal)} in cash ready when your order arrives. We sent the details by text and email.</p>
-        <a href="order" class="btn btn-primary" style="min-height:52px;font-weight:700">Track your order</a>
-        <button type="button" class="btn btn-quiet" data-act="restart">Prototype: start over with the sample cart</button>
-      </section>`;
-      return;
-    }
     const answered = state.reply === 'accepted' || state.reply === 'declined';
     let heading = 'Waiting for the seller';
     if (state.reply === 'counter') heading = 'The seller suggested a change';
@@ -129,7 +122,7 @@ ISK.ready.then(function () {
             <div class="row between bold" style="padding-top:12px;border-top:1px solid var(--line-2);font-size:19px"><span>Total</span><span>${fmt(total())}</span></div>
           </div>
           ${!answered ? '<div class="note note-grey small muted" style="line-height:1.5;border-radius:12px">You can place the order when every seller has answered.</div>' : payable().length ? `
-            <div class="note note-warm small" style="line-height:1.5;border-radius:12px">Cash on delivery: you pay when your order arrives. Nothing is paid online.</div>
+            <div class="note note-warm small" style="line-height:1.5;border-radius:12px">After you place the order, you pay with GCash, Maya or bank transfer.</div>
             <button type="button" class="btn btn-primary btn-lg" data-act="place">Place order</button>` :
             '<div class="note note-grey small muted">Nothing to pay. <a href="/#featured">Keep shopping</a></div>'}
         </aside>
@@ -155,13 +148,75 @@ ISK.ready.then(function () {
       });
       cart.clear();
       store.set('isk-received', {});
-      state.placed = true;
-      window.scrollTo(0, 0);
+      const owing = { order: '4821', total: state.placedTotal, items: pay.flatMap((g) => g.lines.map((l) => `${l.qty}x ${l.name}`)).join(', ') };
+      store.set('isk-pay-order', owing);
+      showPayment(owing);
+      return;
     }
-    if (act === 'restart') { cart.reset(); location.href = 'cart'; return; }
     render();
   });
   render();
+
+  /* ---------- Pay for the placed order: GCash / Maya QR code, or bank transfer ---------- */
+  function showPayment(order) {
+    let methods = [], chosen = null, loaded = false, busy = false;
+    const typed = { mobile: '', ref: '' };
+    window.scrollTo(0, 0);
+    const shell = (inner) => { root.innerHTML = `<section class="card stack" style="max-width:640px;margin:8px auto;border-radius:24px;padding:28px;--g:18px">${inner}</section>`; };
+
+    function draw(error) {
+      const details = chosen ? `
+        <div class="stack" style="--g:10px">
+          <p style="line-height:1.55">Please send <strong>${fmt(order.total)}</strong> with ${esc(chosen.label)}.</p>
+          ${chosen.qr ? `<p class="small">Open the ${esc(chosen.label)} app, tap <strong>Scan QR</strong> and scan this code:</p><img src="${chosen.qr}" alt="${esc(chosen.label)} QR code" style="width:220px;max-width:100%;border:1px solid #e6dccf;border-radius:12px;background:#fff">` : ''}
+          <div class="stack small" style="--g:2px">${chosen.lines.map((l) => `<span>${esc(l)}</span>`).join('')}</div>
+        </div>
+        <form class="stack" style="--g:12px" id="paid" novalidate>
+          <label class="stack small bold" style="--g:6px">Your mobile number<input class="input" name="mobile" inputmode="tel" placeholder="0917 123 4567" value="${esc(typed.mobile)}"></label>
+          <label class="stack small bold" style="--g:6px">Payment reference number<input class="input" name="ref" placeholder="From your receipt" value="${esc(typed.ref)}"></label>
+          ${error ? `<p class="error" role="alert">${error}</p>` : ''}
+          <button type="submit" class="btn btn-primary btn-lg">I have paid</button>
+        </form>` : '';
+      const choices = methods.length
+        ? `<div class="row" style="--g:8px">${methods.map((m) => `<button type="button" class="chip chip-md" data-pay="${m.id}" aria-pressed="${Boolean(chosen && chosen.id === m.id)}" style="${chosen && chosen.id === m.id ? 'border-width:3px' : ''}">${esc(m.label)}</button>`).join('')}</div>`
+        : `<p class="muted">${loaded ? 'We couldn’t load the payment options. Please reload the page.' : 'Loading payment options…'}</p>`;
+      shell(`<div class="stack" style="--g:6px"><h1 class="h2">Order placed. Now pay.</h1><p class="muted">Order #${esc(order.order)} · ${esc(order.items)}</p></div>
+        <div class="row between bold" style="font-size:20px"><span>Total</span><span>${fmt(order.total)}</span></div>
+        <p class="bold">How would you like to pay?</p>${choices}${details}`);
+      root.querySelectorAll('[data-pay]').forEach((b) => b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        chosen = methods.find((m) => m.id === b.dataset.pay); draw();
+      }));
+      const form = document.getElementById('paid');
+      if (form) form.addEventListener('submit', send);
+    }
+
+    async function send(e) {
+      e.preventDefault();
+      if (busy) return;
+      typed.mobile = e.target.elements.mobile.value.trim(); typed.ref = e.target.elements.ref.value.trim();
+      const digits = typed.mobile.replace(/\D/g, '').slice(-10);
+      if (!/^9\d{9}$/.test(digits)) return draw('Please type a Philippine mobile number, like 0917 123 4567.');
+      if (!/^[A-Za-z0-9][A-Za-z0-9 -]{3,39}$/.test(typed.ref)) return draw('Please type the reference number from your receipt (letters and numbers only).');
+      busy = true;
+      try {
+        const res = await fetch('/api/pay', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ order: order.order, total: order.total, items: order.items, method: chosen.id, ref: typed.ref, mobile: digits }) });
+        if (!res.ok) throw new Error(res.status);
+        localStorage.removeItem('isk-pay-order');
+        window.scrollTo(0, 0);
+        shell(`<div class="stack" style="--g:14px;text-align:center;align-items:center">
+          <h1 class="h2">Thank you!</h1>
+          <p class="muted" style="line-height:1.6">We got your reference <strong>${esc(typed.ref)}</strong>. Our team will check your payment and text you.</p>
+          <a href="order" class="btn btn-primary" style="min-height:52px;font-weight:700">Track your order</a></div>`);
+      } catch (err) {
+        busy = false;
+        draw('Sorry, we couldn’t save that. Please try again.');
+      }
+    }
+
+    draw();
+    fetch('/api/pay').then((r) => r.json()).then((d) => { methods = d.methods || []; }).catch(() => {}).then(() => { loaded = true; draw(); });
+  }
 
   /* ---------- A real order: show the sellers' text replies ---------- */
   function showLiveOrder(order) {
