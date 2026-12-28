@@ -122,7 +122,7 @@ ISK.ready.then(function () {
   // Same wording as the real texts in api/_sms.mjs
   const orderText = () => `Iskaparate order #${number}\n${order.items}\nTotal PHP ${order.total} incl. delivery\nDeliver to: Quezon City\n\nReply A = Accept\nReply L = Later, with a new date or smaller quantity (e.g. L Dec 15 or L QTY 1)\nReply N = No\nPlease answer within 2 hours.`;
   const buyerText = {
-    A: () => `Iskaparate: Confirmed! ${order.shop} accepted your order #${number} (PHP ${order.total}). Please pay in cash when it arrives.`,
+    A: () => `Iskaparate: Confirmed! ${order.shop} accepted your order #${number} (PHP ${order.total}). Please pay by GCash, Maya or bank transfer.`,
     L: (offer) => `Iskaparate: Order Later. ${order.shop} can't do order #${number} as requested, but offers: ${offer.text}.${offer.qty ? ' Please reorder at a later time the quantity that we cannot fulfill at this time.' : ''} Reply A to accept or D to decline. Nothing has been charged.`,
     N: () => `Iskaparate: Decline Order. Sorry, ${order.shop} can't take your order #${number}. Nothing has been charged.`
   };
@@ -157,6 +157,14 @@ ISK.ready.then(function () {
   // The order is settled: offer the way back to the order page
   function finish(query) {
     step('Done. Both sides have the answer.'); $('send').disabled = false;
+    // Accepted: the customer's phone gets a button that goes on to payment
+    if (query.startsWith('reply=accepted')) {
+      const pay = document.createElement('a');
+      pay.className = 'btn btn-primary'; pay.href = 'checkout?' + query; pay.textContent = 'Place order and pay';
+      $('buyer').appendChild(pay); $('buyer').scrollTop = $('buyer').scrollHeight;
+      step('Accepted! Tap “Place order and pay” on the customer’s phone.');
+      document.querySelector('.phone').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
     if (group) { $('back').href = 'checkout?' + query; $('back').hidden = false; $('send').hidden = true; }
   }
   let pending = null; // the vendor's "later" offer, waiting for the customer
@@ -209,7 +217,7 @@ ISK.ready.then(function () {
     // Accepting fewer items changes the price
     const total = offer.qty ? (order.unit * offer.qty + order.fee).toLocaleString('en-US') : order.total;
     later(() => add('buyer', yes
-      ? `Iskaparate: Confirmed! You accepted the new offer for order #${number} (PHP ${total}). Please pay in cash when it arrives.`
+      ? `Iskaparate: Confirmed! You accepted the new offer for order #${number} (PHP ${total}). Please pay by GCash, Maya or bank transfer.`
       : `Iskaparate: You declined the offer for order #${number}. The order is cancelled. Nothing has been charged.`), 900);
     later(() => {
       add('vendor', yes
