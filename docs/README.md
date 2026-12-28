@@ -6,6 +6,8 @@ confirms it (by text message), and only then does the buyer pay.
 - Live site: https://iskaparate-website.vercel.app
 - Repository: https://github.com/Shok1to/iskaparate-website
 
+New to the project? Start with the [plain-language overview](overview.md).
+
 ## Pages in this wiki
 
 | Page | Read it when you want to… |
